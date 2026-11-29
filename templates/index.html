@@ -1,18 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080d20">
-<title>ORION — Cognitive Assistant</title>
+<title>ORION AI — Cognitive Assistant</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-
 :root{
   color-scheme:dark;
   --bg:#08090d;
@@ -59,7 +57,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   background:rgba(255,255,255,.085);border:1px solid rgba(255,255,255,.13);
   border-radius:13px;font-size:13px;font-weight:600;transition:.2s ease;
 }
-.new-chat:hover,.upgrade-button:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.new-chat:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
 .new-chat:active{transform:scale(.985)}
 .side-heading{margin:27px 8px 11px;color:#a1a1aa;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
 .chat-history{max-height:210px;overflow-y:auto;margin-left:2px;padding-left:0}
@@ -72,10 +70,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .side-link{display:block;width:100%;min-height:40px;padding:10px;color:#c4c4cc;background:transparent;border:0;border-radius:10px;text-align:left;font-size:13px;transition:.18s}
 .side-link:hover{background:rgba(255,255,255,.07);color:#fff}
 .sidebar-spacer{flex:1;min-height:15px}
-.upgrade-card{padding:14px;margin-bottom:14px;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:16px}
-.upgrade-card strong{font-size:13px}
-.upgrade-card p{color:var(--muted);font-size:11px;line-height:1.6}
-.upgrade-button{width:100%;min-height:38px;padding:9px;background:rgba(255,255,255,.09);border:1px solid var(--border);border-radius:10px;font-size:12px;transition:.2s}
 .profile{display:flex;align-items:center;gap:9px;padding-top:13px;border-top:1px solid var(--border)}
 .profile-avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#6475c7);color:#fff;font-weight:700}
 .profile-details{flex:1;min-width:0}
@@ -95,7 +89,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .model-select{display:flex;align-items:center;gap:8px}
 .model-select select{max-width:170px;color:white;background:transparent;border:0;outline:none}
-.model-select option,.language-select option{color:#222}
+.model-select option,.language-select option{color:#f5f4fa;background:#20212c}
 .top-actions{display:flex;align-items:center;gap:9px}
 .account-button{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu-button{width:38px;height:38px;padding:0;border-radius:50%;font-size:20px}
@@ -157,6 +151,51 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .auth-switch,.auth-guest,.auth-logout{width:100%;min-height:40px;margin-top:10px;padding:8px;color:#c4b5fd;background:transparent;border:0}
 .auth-error{color:#ff8b9b;font-size:12px}
 .sidebar-backdrop{display:none}
+
+/* Menu, Settings and dark-mode controls */
+.sidebar-tools{margin-top:14px}
+.menu-wrapper{position:relative;flex-shrink:0}
+.menu-dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;z-index:90;
+  width:205px;padding:7px;background:#20212c;
+  border:1px solid rgba(255,255,255,.13);border-radius:13px;
+  box-shadow:0 18px 50px rgba(0,0,0,.48)
+}
+.menu-dropdown[hidden],.settings-backdrop[hidden]{display:none!important}
+.menu-dropdown button{
+  display:block;width:100%;padding:12px;color:#eeeaf5;
+  text-align:left;background:transparent;border:0;border-radius:8px;
+  cursor:pointer;font-size:13px
+}
+.menu-dropdown button:hover{background:rgba(255,255,255,.09)}
+.language-select{color-scheme:dark;min-width:142px;color:#fff}
+.language-select option,#modelSelect option{color:#f5f4fa;background:#20212c}
+.settings-backdrop{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  padding:20px;background:rgba(0,0,0,.66);
+  backdrop-filter:blur(12px)
+}
+.settings-panel{
+  width:min(480px,100%);max-height:88dvh;overflow-y:auto;padding:26px;
+  color:#f4f3fa;background:#191a25;border:1px solid rgba(255,255,255,.13);
+  border-radius:20px;box-shadow:0 25px 90px rgba(0,0,0,.5)
+}
+.settings-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.settings-eyebrow{color:#ad91ff;font-size:10px;letter-spacing:1.7px;font-weight:700}
+.settings-header h2{margin:9px 0 5px;font-size:26px}
+.settings-header p,.settings-note{color:#aaa9b8;font-size:13px;line-height:1.55}
+.settings-close{width:35px;height:35px;color:white;background:rgba(255,255,255,.08);border:0;border-radius:50%;font-size:22px;cursor:pointer}
+.settings-section{padding:21px 0;border-top:1px solid rgba(255,255,255,.08)}
+.settings-section h3{margin:0 0 15px;font-size:14px}
+.settings-field{display:block;margin:15px 0}
+.settings-field span{display:block;margin-bottom:8px;color:#c7c5d2;font-size:12px}
+.settings-field select{width:100%;min-height:44px;padding:10px 12px;color:white;color-scheme:dark;background:#252633;border:1px solid rgba(255,255,255,.13);border-radius:10px}
+.settings-info{display:flex;justify-content:space-between;gap:12px;color:#d5d1df;font-size:13px}
+.settings-info strong{color:#b69aff;font-weight:600}
+.settings-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
+.settings-footer span{color:#9291a0;font-size:11px}
+.settings-footer button{padding:10px 23px;color:white;background:linear-gradient(120deg,#805be2,#6042bc);border:0;border-radius:9px;cursor:pointer}
+
 @media(max-width:1100px){
   :root{--sidebar-width:225px}
   .app{padding:10px;gap:10px}
@@ -174,9 +213,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:680px){
   .app{position:relative;padding:0;gap:0}
   .main{width:100%;height:100%;border:0;border-radius:0}
-  .sidebar{position:fixed;z-index:42;top:0;bottom:0;left:0;width:min(290px,84vw);height:100dvh;padding:22px 15px calc(18px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;border-left:0;transform:translateX(-105%);transition:transform .25s ease;box-shadow:15px 0 45px rgba(0,0,0,.4)}
+  .sidebar{
+    position:fixed;z-index:42;top:0;bottom:0;left:0;width:min(290px,84vw);
+    height:100dvh;padding:22px 15px calc(18px + env(safe-area-inset-bottom));
+    border-radius:0 20px 20px 0;border-left:0;transform:translateX(-105%);
+    transition:transform .25s ease;box-shadow:15px 0 45px rgba(0,0,0,.4)
+  }
   .sidebar.mobile-open{transform:translateX(0)}
-  .sidebar-backdrop{position:fixed;z-index:41;inset:0;display:block;visibility:hidden;opacity:0;background:rgba(0,0,0,.55);transition:opacity .25s,visibility .25s}
+  .sidebar-backdrop{
+    position:fixed;z-index:41;inset:0;display:block;visibility:hidden;
+    opacity:0;background:rgba(0,0,0,.55);transition:opacity .25s,visibility .25s
+  }
   .sidebar-backdrop.visible{visibility:visible;opacity:1}
   .topbar{min-height:60px;padding:0 12px;gap:7px}
   .model-select,.account-button,.language-select{min-height:36px;padding:7px 9px;font-size:11px}
@@ -213,6 +260,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .composer-status{font-size:10px}
   .image-preview-item{width:56px;height:56px}
   .auth-dialog{padding:25px 20px}
+  .settings-panel{padding:21px}
+  .language-select{min-width:0;max-width:125px}
 }
 @media(max-width:390px){
   .topbar{padding:0 8px}
@@ -248,16 +297,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
-
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <aside class="sidebar" id="sidebar">
-
     <div class="brand">
         <div class="brand-symbol">
             <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -266,29 +312,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
                 <path d="M16 25.5 24 16.5 32 25.5 24 32 16 25.5Z" fill="#A879FF"/>
             </svg>
         </div>
-        ORION
+        ORION AI
     </div>
 
-    <button class="new-chat" id="newChatButton">＋ New Chat</button>
+    <button class="new-chat" id="newChatButton" type="button">＋ New Chat</button>
 
     <div class="side-heading">◷ Recent</div>
-
     <div class="chat-history" id="chatHistoryList"></div>
+    <button class="more-history" id="moreHistoryButton" type="button">More⌄</button>
 
-    <button class="more-history" id="moreHistoryButton">More⌄</button>
-
-    <div style="margin-top:12px">
-        <button class="side-link" id="settingsButton">⚙ Settings</button>
-        <button class="side-link" id="helpButton">ⓘ Help &amp; Updates</button>
+    <div class="sidebar-tools">
+        <button class="side-link" id="settingsButton" type="button">⚙ Settings</button>
     </div>
 
     <div class="sidebar-spacer"></div>
-
-    <div class="upgrade-card">
-        <strong>◇ Upgrade to Pro</strong>
-        <p>Unlock more ways to work with ORION.</p>
-        <button class="upgrade-button" id="upgradeButton">Explore ORION</button>
-    </div>
 
     <div class="profile">
         <div class="profile-avatar">O</div>
@@ -296,27 +333,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
             <strong id="profileName">Guest User</strong>
             <span id="profileEmail">Using ORION as guest</span>
         </div>
-        <button class="profile-menu" id="profileMenu">›</button>
+        <button class="profile-menu" id="profileMenu" type="button" aria-label="Account options">›</button>
     </div>
-
 </aside>
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <main class="main">
-
 <header class="topbar">
-
     <div class="model-select">
         ✦
         <select id="modelSelect" aria-label="Select assistant">
-            <option value="orion">ORION Assistant</option>
+            <option value="orion">ORION AI</option>
             <option value="gemini">Gemini AI</option>
         </select>
     </div>
 
     <div class="top-actions">
-
         <select class="language-select" id="languageSelect" aria-label="Voice language">
             <option value="en-IN">English (India)</option>
             <option value="en-GB">English (UK)</option>
@@ -332,19 +365,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
             <option value="ar-SA">Arabic</option>
         </select>
 
-        <button class="account-button" id="accountButton">Guest</button>
-        <button class="menu-button" id="mainMenuButton" aria-label="Open navigation menu" aria-expanded="false">···</button>
+        <button class="account-button" id="accountButton" type="button">Guest</button>
 
+        <div class="menu-wrapper">
+            <button class="menu-button" id="mainMenuButton" type="button" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">···</button>
+            <div class="menu-dropdown" id="menuDropdown" hidden>
+                <button type="button" id="menuSettings">⚙ Settings</button>
+                <button type="button" id="menuAccount">◉ Account</button>
+                <button type="button" id="menuNewChat">＋ New chat</button>
+            </div>
+        </div>
     </div>
-
 </header>
 
 <section class="chat-area" id="chatArea">
-
 <div class="chat-content">
-
     <div class="welcome" id="welcome">
-
         <div class="nebula-orb" aria-hidden="true">
             <div class="orb-ring"></div>
             <div class="orb-ring two"></div>
@@ -352,16 +388,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
         </div>
 
         <h1>Welcome to your cognitive co-pilot</h1>
-
         <p class="welcome-description">
             I am ORION. You can ask me to write, code, plan,
             or explore any idea.
         </p>
 
         <div class="feature-grid">
-
-            <button class="nebula-prompt"
-                data-prompt="Explain this code and help me find the bug.">
+            <button class="nebula-prompt" data-prompt="Explain this code and help me find the bug.">
                 <div class="prompt-heading">
                     <span class="prompt-icon">⌘</span>
                     <strong>Explain this Code</strong>
@@ -369,8 +402,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
                 <small>Can you find the bug in this code?</small>
             </button>
 
-            <button class="nebula-prompt"
-                data-prompt="Plan a budget-friendly five-day trip to Kyoto.">
+            <button class="nebula-prompt" data-prompt="Plan a budget-friendly five-day trip to Kyoto.">
                 <div class="prompt-heading">
                     <span class="prompt-icon">◷</span>
                     <strong>Plan a Trip</strong>
@@ -378,151 +410,140 @@ button:disabled{opacity:.5;cursor:not-allowed}
                 <small>Create a budget-friendly itinerary.</small>
             </button>
 
-            <button class="nebula-prompt"
-                data-prompt="Help me brainstorm creative technology ideas.">
+            <button class="nebula-prompt" data-prompt="Help me brainstorm creative technology ideas.">
                 <div class="prompt-heading">
                     <span class="prompt-icon">✧</span>
                     <strong>Brainstorm Ideas</strong>
                 </div>
                 <small>Explore new ideas and possibilities.</small>
             </button>
-
         </div>
-
     </div>
 
     <div class="messages" id="messages"></div>
-
 </div>
-
 </section>
 
 <section class="input-section">
-
 <div class="input-container">
-
-    <textarea
-        id="userInput"
-        placeholder="Send a message or attach a file..."
-        rows="1"
-        aria-label="Message ORION"
-    ></textarea>
+    <textarea id="userInput" placeholder="Send a message or attach a file..." rows="1" aria-label="Message ORION"></textarea>
 
     <div class="composer-bottom">
-
         <div class="composer-tools">
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
+            <button class="tool-button" id="uploadPdfButton" type="button">⌁ Files</button>
 
-            <input
-                type="file"
-                id="pdfInput"
-                accept=".pdf,application/pdf"
-                hidden
-            >
-
-            <button class="tool-button" id="uploadPdfButton">
-                ⌁ Files
-            </button>
-
-            <input
-                type="file"
-                id="imageInput"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                hidden
-            >
-
-            <button class="tool-button" id="imageButton">
-                ▧ Images
-            </button>
-
+            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <button class="tool-button" id="imageButton" type="button">▧ Images</button>
         </div>
 
         <div class="composer-actions">
-
-            <button class="action-button" id="micButton" aria-label="Voice input">🎙</button>
-
-            <button class="action-button send-button" id="sendButton" aria-label="Send message">
-                ➤
-            </button>
-
+            <button class="action-button" id="micButton" type="button" aria-label="Voice input">🎙</button>
+            <button class="action-button send-button" id="sendButton" type="button" aria-label="Send message">➤</button>
         </div>
-
     </div>
 
     <div class="image-preview-list" id="imagePreviewList"></div>
 
     <div class="pdf-status">
         <span id="pdfStatusText"></span>
-        <button class="remove-pdf-button" id="removePdfButton" hidden>
-            Remove PDF
-        </button>
+        <button class="remove-pdf-button" id="removePdfButton" type="button" hidden>Remove PDF</button>
     </div>
 
     <div class="composer-status">
         <span class="status" id="status">Ready to help</span>
         <span>Enter to send · Shift + Enter for new line</span>
     </div>
-
 </div>
-
 </section>
-
 </main>
 </div>
 
 <!-- ACCOUNT DIALOG -->
-
 <div class="auth-backdrop" id="authBackdrop" hidden>
-
 <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-
-    <button class="auth-close" id="authClose" aria-label="Close dialog">×</button>
-
+    <button class="auth-close" id="authClose" type="button" aria-label="Close dialog">×</button>
     <h2 id="authTitle">Welcome back</h2>
-
-    <p id="authDescription">
-        Sign in to sync your conversations.
-    </p>
+    <p id="authDescription">Sign in to sync your conversations.</p>
 
     <form id="authForm">
-
         <label id="nameLabel" hidden>
             Display name
             <input id="authName" name="display_name" autocomplete="name">
         </label>
-
         <label>
             Email address
             <input id="authEmail" type="email" autocomplete="email" required>
         </label>
-
         <label>
             Password
             <input id="authPassword" type="password" minlength="8" autocomplete="current-password" required>
         </label>
-
         <div class="auth-error" id="authError" role="alert"></div>
-
-        <button class="auth-submit" id="authSubmit" type="submit">
-            Sign in
-        </button>
-
+        <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
     </form>
 
-    <button class="auth-switch" id="authSwitch">
-        Create an account
-    </button>
-
-    <button class="auth-guest" id="authGuest">
-        Continue as guest
-    </button>
-
-    <button class="auth-logout" id="authLogout" hidden>
-        Sign out
-    </button>
-
+    <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
+    <button class="auth-guest" id="authGuest" type="button">Continue as guest</button>
+    <button class="auth-logout" id="authLogout" type="button" hidden>Sign out</button>
 </section>
+</div>
 
+<!-- SETTINGS DIALOG -->
+<div class="settings-backdrop" id="settingsBackdrop" hidden>
+<section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-header">
+        <div>
+            <span class="settings-eyebrow">PERSONALIZE YOUR EXPERIENCE</span>
+            <h2 id="settingsTitle">Settings</h2>
+            <p>Manage your ORION AI preferences.</p>
+        </div>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button>
+    </div>
+
+    <div class="settings-section">
+        <h3>Preferences</h3>
+        <label class="settings-field">
+            <span>Voice input language</span>
+            <select id="settingsLanguage">
+                <option value="en-IN">English (India)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="gu-IN">Gujarati</option>
+                <option value="bn-IN">Bengali</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+                <option value="de-DE">German</option>
+                <option value="ja-JP">Japanese</option>
+                <option value="pt-BR">Portuguese</option>
+                <option value="ar-SA">Arabic</option>
+            </select>
+        </label>
+
+        <label class="settings-field">
+            <span>Assistant selection</span>
+            <select id="settingsModel">
+                <option value="orion">ORION AI</option>
+                <option value="gemini">Gemini AI</option>
+            </select>
+        </label>
+        <p class="settings-note">Your preferences are saved in this browser.</p>
+    </div>
+
+    <div class="settings-section">
+        <h3>About</h3>
+        <div class="settings-info">
+            <span>Application</span>
+            <strong>ORION AI</strong>
+        </div>
+    </div>
+
+    <div class="settings-footer">
+        <span>Personal workspace</span>
+        <button id="settingsDone" type="button">Done</button>
+    </div>
+</section>
 </div>
 
 <script>
@@ -565,22 +586,18 @@ const ALLOWED_IMAGE_TYPES = [
 let chats = [];
 let currentChatId = null;
 let conversationHistory = [];
-
 let isWaiting = false;
-
 let attachedDocumentContext = "";
 let attachedImages = [];
-
 let recognition = null;
 let isListening = false;
-
 let activeStreamController = null;
 let signedIn = false;
 let authMode = "login";
 
 
 // -------------------------
-// MOBILE SIDEBAR
+// MOBILE SIDEBAR + MENU + SETTINGS
 // -------------------------
 
 function openMobileSidebar() {
@@ -595,20 +612,104 @@ function closeMobileSidebar() {
     mainMenuButton.setAttribute("aria-expanded", "false");
 }
 
-mainMenuButton.addEventListener("click", () => {
-    if (sidebar.classList.contains("mobile-open")) {
-        closeMobileSidebar();
-    } else {
-        openMobileSidebar();
+const menuDropdown = document.getElementById("menuDropdown");
+const settingsBackdrop = document.getElementById("settingsBackdrop");
+const settingsLanguage = document.getElementById("settingsLanguage");
+const settingsModel = document.getElementById("settingsModel");
+
+function closeMainMenu() {
+    menuDropdown.hidden = true;
+    mainMenuButton.setAttribute("aria-expanded", "false");
+}
+
+mainMenuButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (window.innerWidth <= 680) {
+        if (sidebar.classList.contains("mobile-open")) {
+            closeMobileSidebar();
+        } else {
+            openMobileSidebar();
+        }
+        return;
+    }
+
+    menuDropdown.hidden = !menuDropdown.hidden;
+    mainMenuButton.setAttribute("aria-expanded", String(!menuDropdown.hidden));
+});
+
+document.addEventListener("click", (event) => {
+    if (!event.target.closest(".menu-wrapper")) {
+        closeMainMenu();
     }
 });
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeMainMenu();
+        settingsBackdrop.hidden = true;
+        backdrop.hidden = true;
+    }
+});
+
+function openSettings() {
+    closeMainMenu();
+    closeMobileSidebar();
+
+    settingsLanguage.value = languageSelect.value;
+    settingsModel.value = document.getElementById("modelSelect").value;
+
+    settingsBackdrop.hidden = false;
+}
+
+function closeSettings() {
+    settingsBackdrop.hidden = true;
+}
+
+document.getElementById("settingsButton").addEventListener("click", openSettings);
+document.getElementById("menuSettings").addEventListener("click", openSettings);
+document.getElementById("settingsClose").addEventListener("click", closeSettings);
+document.getElementById("settingsDone").addEventListener("click", closeSettings);
+
+settingsBackdrop.addEventListener("click", (event) => {
+    if (event.target === settingsBackdrop) closeSettings();
+});
+
+settingsLanguage.addEventListener("change", () => {
+    languageSelect.value = settingsLanguage.value;
+    localStorage.setItem("orion_language", settingsLanguage.value);
+});
+
+settingsModel.addEventListener("change", () => {
+    document.getElementById("modelSelect").value = settingsModel.value;
+    localStorage.setItem("orion_model", settingsModel.value);
+});
+
+document.getElementById("menuAccount").addEventListener("click", () => {
+    closeMainMenu();
+    openAccountDialog();
+});
+
+document.getElementById("menuNewChat").addEventListener("click", () => {
+    closeMainMenu();
+    startNewChat();
+});
+
+const savedLanguage = localStorage.getItem("orion_language");
+const savedModel = localStorage.getItem("orion_model");
+
+if (savedLanguage && [...languageSelect.options].some(option => option.value === savedLanguage)) {
+    languageSelect.value = savedLanguage;
+}
+
+if (savedModel && [...document.getElementById("modelSelect").options].some(option => option.value === savedModel)) {
+    document.getElementById("modelSelect").value = savedModel;
+}
 
 sidebarBackdrop.addEventListener("click", closeMobileSidebar);
 
 window.addEventListener("resize", () => {
-    if (window.innerWidth > 680) {
-        closeMobileSidebar();
-    }
+    if (window.innerWidth > 680) closeMobileSidebar();
 });
 
 
@@ -617,18 +718,12 @@ window.addEventListener("resize", () => {
 // -------------------------
 
 function saveChats() {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(chats)
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
 }
 
 function loadSavedChats() {
     try {
-        chats = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || "[]"
-        );
-
+        chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         if (!Array.isArray(chats)) chats = [];
     } catch {
         chats = [];
@@ -653,26 +748,16 @@ function createChat() {
 }
 
 function saveCurrentConversation() {
-    const chat = chats.find(
-        item => item.id === currentChatId
-    );
-
+    const chat = chats.find(item => item.id === currentChatId);
     if (!chat) return;
 
-    chat.messages = conversationHistory.map(
-        item => ({ ...item })
-    );
+    chat.messages = conversationHistory.map(item => ({ ...item }));
 
-    const first = chat.messages.find(
-        item => item.role === "user"
-    );
+    const first = chat.messages.find(item => item.role === "user");
 
-    if (first) {
-        chat.title = first.content.slice(0, 42);
-    }
+    if (first) chat.title = first.content.slice(0, 42);
 
     chat.updatedAt = Date.now();
-
     chats.sort((a, b) => b.updatedAt - a.updatedAt);
 
     saveChats();
@@ -685,16 +770,13 @@ function renderChatHistory() {
     chats.forEach(chat => {
         const item = document.createElement("div");
 
-        item.className =
-            "history-item" +
-            (chat.id === currentChatId ? " active" : "");
+        item.className = "history-item" + (chat.id === currentChatId ? " active" : "");
 
         const title = document.createElement("span");
         title.className = "history-title";
         title.textContent = chat.title;
 
         const del = document.createElement("button");
-
         del.className = "delete-chat";
         del.textContent = "×";
         del.title = "Delete conversation";
@@ -705,13 +787,9 @@ function renderChatHistory() {
 
             if (!confirm("Delete this conversation?")) return;
 
-            chats = chats.filter(
-                c => c.id !== chat.id
-            );
+            chats = chats.filter(c => c.id !== chat.id);
 
-            if (currentChatId === chat.id) {
-                startNewChat();
-            }
+            if (currentChatId === chat.id) startNewChat();
 
             saveChats();
             renderChatHistory();
@@ -729,19 +807,14 @@ function renderChatHistory() {
 }
 
 function openChat(id) {
-    if (activeStreamController) {
-        activeStreamController.abort();
-    }
+    if (activeStreamController) activeStreamController.abort();
 
     const chat = chats.find(c => c.id === id);
-
     if (!chat) return;
 
     currentChatId = id;
 
-    conversationHistory = chat.messages.map(
-        message => ({ ...message })
-    );
+    conversationHistory = chat.messages.map(message => ({ ...message }));
 
     messages.innerHTML = "";
 
@@ -749,36 +822,28 @@ function openChat(id) {
         addMessage(message.role, message.content);
     });
 
-    welcome.style.display =
-        conversationHistory.length ? "none" : "block";
+    welcome.style.display = conversationHistory.length ? "none" : "block";
 
     clearAttachedPdf(false);
     clearImages();
 
     renderChatHistory();
-
     chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 function startNewChat() {
-    if (activeStreamController) {
-        activeStreamController.abort();
-    }
+    if (activeStreamController) activeStreamController.abort();
 
     currentChatId = null;
     conversationHistory = [];
-
     messages.innerHTML = "";
-
     welcome.style.display = "block";
-
     input.value = "";
 
     clearAttachedPdf(false);
     clearImages();
 
     renderChatHistory();
-
     statusText.textContent = "New conversation started";
 
     closeMobileSidebar();
@@ -786,7 +851,6 @@ function startNewChat() {
 
 function addMessage(role, content) {
     const row = document.createElement("div");
-
     row.className = "message " + role;
 
     const avatar = document.createElement("div");
@@ -798,7 +862,7 @@ function addMessage(role, content) {
 
     const name = document.createElement("div");
     name.className = "message-name";
-    name.textContent = role === "user" ? "You" : "ORION";
+    name.textContent = role === "user" ? "You" : "ORION AI";
 
     const text = document.createElement("div");
     text.className = "message-text";
@@ -806,7 +870,6 @@ function addMessage(role, content) {
 
     body.append(name, text);
     row.append(avatar, body);
-
     messages.appendChild(row);
 
     chatArea.scrollTop = chatArea.scrollHeight;
@@ -816,7 +879,6 @@ function addMessage(role, content) {
 
 function showTyping() {
     const row = document.createElement("div");
-
     row.id = "typingMessage";
     row.className = "message";
 
@@ -829,7 +891,7 @@ function showTyping() {
 
     const name = document.createElement("div");
     name.className = "message-name";
-    name.textContent = "ORION";
+    name.textContent = "ORION AI";
 
     const typing = document.createElement("div");
     typing.className = "typing";
@@ -837,7 +899,6 @@ function showTyping() {
 
     body.append(name, typing);
     row.append(avatar, body);
-
     messages.appendChild(row);
 }
 
@@ -862,16 +923,12 @@ function renderImagePreviews() {
         preview.alt = image.name;
 
         const remove = document.createElement("button");
-
         remove.type = "button";
         remove.textContent = "×";
         remove.title = "Remove " + image.name;
 
         remove.onclick = () => {
-            attachedImages = attachedImages.filter(
-                entry => entry.id !== image.id
-            );
-
+            attachedImages = attachedImages.filter(entry => entry.id !== image.id);
             renderImagePreviews();
         };
 
@@ -881,13 +938,8 @@ function renderImagePreviews() {
 
     if (attachedImages.length) {
         const label = document.createElement("span");
-
         label.className = "image-preview-label";
-
-        label.textContent =
-            attachedImages.length + " / " +
-            MAX_IMAGES + " images attached";
-
+        label.textContent = attachedImages.length + " / " + MAX_IMAGES + " images attached";
         imagePreviewList.appendChild(label);
     }
 }
@@ -909,7 +961,6 @@ imageButton.addEventListener("click", () => {
 
 imageInput.addEventListener("change", async () => {
     const files = Array.from(imageInput.files || []);
-
     imageInput.value = "";
 
     if (!files.length) return;
@@ -926,29 +977,20 @@ imageInput.addEventListener("change", async () => {
         }
 
         if (file.size > MAX_IMAGE_SIZE) {
-            statusText.textContent =
-                file.name + " is larger than 3 MB.";
+            statusText.textContent = file.name + " is larger than 3 MB.";
             continue;
         }
 
         try {
             const dataUrl = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
-
                 reader.onload = () => resolve(reader.result);
-
-                reader.onerror = () => reject(
-                    new Error("Could not read " + file.name)
-                );
-
+                reader.onerror = () => reject(new Error("Could not read " + file.name));
                 reader.readAsDataURL(file);
             });
 
             attachedImages.push({
-                id: crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : String(Date.now() + Math.random()),
-
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
                 name: file.name,
                 dataUrl: dataUrl
             });
@@ -959,9 +1001,7 @@ imageInput.addEventListener("change", async () => {
 
     renderImagePreviews();
 
-    if (attachedImages.length) {
-        statusText.textContent = "Images ready to send";
-    }
+    if (attachedImages.length) statusText.textContent = "Images ready to send";
 });
 
 
@@ -972,34 +1012,25 @@ imageInput.addEventListener("change", async () => {
 async function sendMessage(text) {
     text = text.trim();
 
-    if ((!text && !attachedImages.length) || isWaiting) {
-        return;
-    }
+    if ((!text && !attachedImages.length) || isWaiting) return;
 
-    const imagesToSend = attachedImages.map(
-        ({ name, dataUrl }) => ({
-            name: name,
-            data_url: dataUrl
-        })
-    );
+    const imagesToSend = attachedImages.map(({ name, dataUrl }) => ({
+        name: name,
+        data_url: dataUrl
+    }));
 
-    const visibleText = text ||
-        (imagesToSend.length === 1
-            ? "Please analyze this image."
-            : "Please analyze these images.");
+    const visibleText = text || (imagesToSend.length === 1
+        ? "Please analyze this image."
+        : "Please analyze these images.");
 
     const userDisplay = imagesToSend.length
-        ? visibleText + "\n\n📎 " +
-          imagesToSend.length + " image(s) attached"
+        ? visibleText + "\n\n📎 " + imagesToSend.length + " image(s) attached"
         : visibleText;
 
     welcome.style.display = "none";
-
     addMessage("user", userDisplay);
 
-    if (!currentChatId) {
-        createChat();
-    }
+    if (!currentChatId) createChat();
 
     const previousHistory = conversationHistory.slice(-16);
 
@@ -1020,8 +1051,7 @@ async function sendMessage(text) {
     imageButton.disabled = true;
     uploadPdfButton.disabled = true;
 
-    statusText.textContent = "ORION is thinking...";
-
+    statusText.textContent = "ORION AI is thinking...";
     showTyping();
 
     let answer = "";
@@ -1031,18 +1061,13 @@ async function sendMessage(text) {
 
         const response = await fetch("/stream", {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
                 command: text,
                 history: previousHistory,
                 document_context: attachedDocumentContext,
                 images: imagesToSend
             }),
-
             signal: activeStreamController.signal
         });
 
@@ -1051,10 +1076,7 @@ async function sendMessage(text) {
 
             try {
                 const errorData = await response.json();
-
-                if (errorData.error) {
-                    message = errorData.error;
-                }
+                if (errorData.error) message = errorData.error;
             } catch {}
 
             throw new Error(message);
@@ -1072,16 +1094,11 @@ async function sendMessage(text) {
 
         while (!finished) {
             const result = await reader.read();
-
             if (result.done) break;
 
-            buffer += decoder.decode(
-                result.value,
-                { stream: true }
-            );
+            buffer += decoder.decode(result.value, {stream: true});
 
             const events = buffer.split("\n\n");
-
             buffer = events.pop() || "";
 
             for (const event of events) {
@@ -1103,15 +1120,11 @@ async function sendMessage(text) {
                         continue;
                     }
 
-                    if (data.error) {
-                        throw new Error(data.error);
-                    }
+                    if (data.error) throw new Error(data.error);
 
                     if (data.text) {
                         answer += data.text;
-
                         assistantText.textContent = answer;
-
                         chatArea.scrollTop = chatArea.scrollHeight;
                     }
                 }
@@ -1130,7 +1143,6 @@ async function sendMessage(text) {
         }
 
         clearImages();
-
         statusText.textContent = "Ready to help";
 
     } catch (error) {
@@ -1139,11 +1151,7 @@ async function sendMessage(text) {
         if (error.name !== "AbortError") {
             console.error(error);
 
-            addMessage(
-                "assistant",
-                "Sorry, something went wrong: " + error.message
-            );
-
+            addMessage("assistant", "Sorry, something went wrong: " + error.message);
             statusText.textContent = "Request failed";
         }
 
@@ -1156,14 +1164,11 @@ async function sendMessage(text) {
         uploadPdfButton.disabled = false;
 
         activeStreamController = null;
-
         input.focus();
     }
 }
 
-sendButton.addEventListener("click", () => {
-    sendMessage(input.value);
-});
+sendButton.addEventListener("click", () => sendMessage(input.value));
 
 input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -1174,22 +1179,15 @@ input.addEventListener("keydown", event => {
 
 input.addEventListener("input", () => {
     input.style.height = "auto";
-
-    input.style.height =
-        Math.min(input.scrollHeight, 150) + "px";
+    input.style.height = Math.min(input.scrollHeight, 150) + "px";
 });
 
-document.getElementById("newChatButton").addEventListener(
-    "click",
-    startNewChat
-);
+document.getElementById("newChatButton").addEventListener("click", startNewChat);
 
 document.querySelectorAll(".nebula-prompt").forEach(card => {
     card.addEventListener("click", () => {
         input.value = card.dataset.prompt || "";
-
         input.focus();
-
         input.dispatchEvent(new Event("input"));
     });
 });
@@ -1205,21 +1203,15 @@ function setPdfStatus(text) {
 
 function clearAttachedPdf(showMessage = true) {
     attachedDocumentContext = "";
-
     pdfInput.value = "";
-
     removePdfButton.hidden = true;
-
     setPdfStatus(showMessage ? "PDF removed" : "");
 }
 
-uploadPdfButton.addEventListener("click", () => {
-    pdfInput.click();
-});
+uploadPdfButton.addEventListener("click", () => pdfInput.click());
 
 pdfInput.addEventListener("change", async () => {
     const file = pdfInput.files?.[0];
-
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith(".pdf")) {
@@ -1235,12 +1227,10 @@ pdfInput.addEventListener("change", async () => {
     }
 
     uploadPdfButton.disabled = true;
-
     setPdfStatus("Reading PDF...");
 
     try {
         const form = new FormData();
-
         form.append("file", file);
 
         const response = await fetch("/upload_pdf", {
@@ -1250,18 +1240,11 @@ pdfInput.addEventListener("change", async () => {
 
         const result = await response.json();
 
-        if (!response.ok) {
-            throw new Error(result.error || "Upload failed.");
-        }
-
-        if (!result.document_text) {
-            throw new Error("No readable text found.");
-        }
+        if (!response.ok) throw new Error(result.error || "Upload failed.");
+        if (!result.document_text) throw new Error("No readable text found.");
 
         attachedDocumentContext = result.document_text;
-
         setPdfStatus("Attached: " + result.filename);
-
         removePdfButton.hidden = false;
 
     } catch (error) {
@@ -1273,40 +1256,29 @@ pdfInput.addEventListener("change", async () => {
     }
 });
 
-removePdfButton.addEventListener("click", () => {
-    clearAttachedPdf(true);
-});
+removePdfButton.addEventListener("click", () => clearAttachedPdf(true));
 
 
 // -------------------------
 // VOICE INPUT
 // -------------------------
 
-const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-
     recognition.continuous = false;
     recognition.interimResults = false;
 
     recognition.onstart = () => {
         isListening = true;
-
         micButton.textContent = "🔴";
-
         statusText.textContent = "Listening...";
     };
 
     recognition.onresult = event => {
-        const spoken =
-            event.results[0][0].transcript.trim();
-
-        if (spoken) {
-            sendMessage(spoken);
-        }
+        const spoken = event.results[0][0].transcript.trim();
+        if (spoken) sendMessage(spoken);
     };
 
     recognition.onerror = event => {
@@ -1315,19 +1287,14 @@ if (SpeechRecognition) {
 
     recognition.onend = () => {
         isListening = false;
-
         micButton.textContent = "🎙";
 
-        if (!isWaiting) {
-            statusText.textContent = "Ready to help";
-        }
+        if (!isWaiting) statusText.textContent = "Ready to help";
     };
 
 } else {
     micButton.disabled = true;
-
-    micButton.title =
-        "Speech recognition is unavailable in this browser";
+    micButton.title = "Speech recognition is unavailable in this browser";
 }
 
 micButton.addEventListener("click", () => {
@@ -1367,7 +1334,6 @@ function setAuthMode(mode) {
             : "Sign in to your ORION account.";
 
     document.getElementById("nameLabel").hidden = !registering;
-
     document.getElementById("authName").required = registering;
 
     document.getElementById("authPassword").autocomplete =
@@ -1405,20 +1371,15 @@ function openAccountDialog() {
     }
 }
 
-document.getElementById("accountButton").onclick =
-    openAccountDialog;
-
-document.getElementById("profileMenu").onclick =
-    openAccountDialog;
+document.getElementById("accountButton").onclick = openAccountDialog;
+document.getElementById("profileMenu").onclick = openAccountDialog;
 
 document.getElementById("authClose").onclick = () => {
     backdrop.hidden = true;
 };
 
 backdrop.addEventListener("click", event => {
-    if (event.target === backdrop) {
-        backdrop.hidden = true;
-    }
+    if (event.target === backdrop) backdrop.hidden = true;
 });
 
 authGuest.onclick = () => {
@@ -1426,14 +1387,11 @@ authGuest.onclick = () => {
 };
 
 authSwitch.onclick = () => {
-    setAuthMode(
-        authMode === "login" ? "register" : "login"
-    );
+    setAuthMode(authMode === "login" ? "register" : "login");
 };
 
 authForm.addEventListener("submit", async event => {
     event.preventDefault();
-
     authError.textContent = "";
 
     const registering = authMode === "register";
@@ -1444,47 +1402,32 @@ authForm.addEventListener("submit", async event => {
     };
 
     if (registering) {
-        payload.display_name =
-            document.getElementById("authName").value.trim();
+        payload.display_name = document.getElementById("authName").value.trim();
     }
 
     try {
-        const response = await fetch(
-            registering ? "/register" : "/login",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: "same-origin",
-                body: JSON.stringify(payload)
-            }
-        );
+        const response = await fetch(registering ? "/register" : "/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(
-                data.error || data.message || "Account request failed."
-            );
+            throw new Error(data.error || data.message || "Account request failed.");
         }
 
         signedIn = true;
 
-        const displayName =
-            data.user?.display_name || "Account";
+        const displayName = data.user?.display_name || "Account";
 
-        document.getElementById("accountButton").textContent =
-            displayName;
-
-        document.getElementById("profileName").textContent =
-            displayName;
-
-        document.getElementById("profileEmail").textContent =
-            payload.email;
+        document.getElementById("accountButton").textContent = displayName;
+        document.getElementById("profileName").textContent = displayName;
+        document.getElementById("profileEmail").textContent = payload.email;
 
         backdrop.hidden = true;
-
         authForm.reset();
 
     } catch (error) {
@@ -1499,20 +1442,13 @@ authLogout.onclick = async () => {
             credentials: "same-origin"
         });
 
-        if (!response.ok) {
-            throw new Error("Sign out failed.");
-        }
+        if (!response.ok) throw new Error("Sign out failed.");
 
         signedIn = false;
 
-        document.getElementById("accountButton").textContent =
-            "Guest";
-
-        document.getElementById("profileName").textContent =
-            "Guest User";
-
-        document.getElementById("profileEmail").textContent =
-            "Using ORION as guest";
+        document.getElementById("accountButton").textContent = "Guest";
+        document.getElementById("profileName").textContent = "Guest User";
+        document.getElementById("profileEmail").textContent = "Using ORION as guest";
 
         authForm.hidden = false;
         authSwitch.hidden = false;
@@ -1520,7 +1456,6 @@ authLogout.onclick = async () => {
         authLogout.hidden = true;
 
         setAuthMode("login");
-
         backdrop.hidden = true;
 
     } catch (error) {
@@ -1537,21 +1472,14 @@ async function checkAccount() {
         if (!response.ok) return;
 
         const data = await response.json();
-
         signedIn = Boolean(data.authenticated);
 
         if (signedIn && data.user) {
-            const displayName =
-                data.user.display_name || "Account";
+            const displayName = data.user.display_name || "Account";
 
-            document.getElementById("accountButton").textContent =
-                displayName;
-
-            document.getElementById("profileName").textContent =
-                displayName;
-
-            document.getElementById("profileEmail").textContent =
-                data.user.email || "";
+            document.getElementById("accountButton").textContent = displayName;
+            document.getElementById("profileName").textContent = displayName;
+            document.getElementById("profileEmail").textContent = data.user.email || "";
         }
 
     } catch (error) {
@@ -1564,35 +1492,17 @@ async function checkAccount() {
 // OTHER CONTROLS
 // -------------------------
 
-document.getElementById("settingsButton").onclick = () => {
-    closeMobileSidebar();
-    alert("ORION settings will be added here.");
-};
-
-document.getElementById("helpButton").onclick = () => {
-    closeMobileSidebar();
-    alert("ORION Help & Updates");
-};
-
-document.getElementById("upgradeButton").onclick = () => {
-    alert("ORION Pro features are not available yet.");
-};
-
 document.getElementById("moreHistoryButton").onclick = () => {
     chatHistoryList.style.maxHeight =
-        chatHistoryList.style.maxHeight === "none"
-            ? "210px"
-            : "none";
+        chatHistoryList.style.maxHeight === "none" ? "210px" : "none";
 };
 
 
 // INITIALIZE
 
 loadSavedChats();
-
 checkAccount();
 
 </script>
-
 </body>
 </html>
