@@ -1,19 +1,19 @@
-
 from ddgs import DDGS
 
 
 def search_web(query, max_results=5):
+    if not isinstance(query, str) or not query.strip():
+        return []
 
     try:
         results = DDGS().text(
-            query,
-            max_results=max_results
+            query.strip(),
+            max_results=max(1, min(int(max_results), 5))
         )
 
         formatted_results = []
 
-        for item in results:
-
+        for item in results or []:
             formatted_results.append({
                 "title": item.get("title", ""),
                 "body": item.get("body", ""),
@@ -23,21 +23,5 @@ def search_web(query, max_results=5):
         return formatted_results
 
     except Exception as error:
-
-        print("Web Search Error:", error)
-
+        print(f"Web search error: {type(error).__name__}: {error}")
         return []
-if __name__ == "__main__":
-
-    query = input("Enter your search query: ")
-
-    results = search_web(query)
-
-    if not results:
-        print("\nNo search results found.")
-
-    for index, result in enumerate(results, start=1):
-
-        print(f"\n{index}. {result['title']}")
-        print(result["body"])
-        print(result["url"])

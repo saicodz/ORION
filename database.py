@@ -1,5 +1,5 @@
-
 import os
+
 import psycopg
 from dotenv import load_dotenv
 
@@ -9,20 +9,17 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def get_connection():
-    """Create a secure connection to the Neon PostgreSQL database."""
-
     if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is missing from .env")
+        raise RuntimeError("DATABASE_URL is not configured.")
 
     return psycopg.connect(
         DATABASE_URL,
-        connect_timeout=10
+        connect_timeout=10,
+        sslmode="require"
     )
 
 
 def init_db():
-    """Create ORION database tables if they do not already exist."""
-
     create_tables = """
     CREATE TABLE IF NOT EXISTS users (
         id BIGSERIAL PRIMARY KEY,
@@ -34,8 +31,7 @@ def init_db():
 
     CREATE TABLE IF NOT EXISTS conversations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_id BIGINT NOT NULL REFERENCES users(id)
-            ON DELETE CASCADE,
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         title VARCHAR(255) DEFAULT 'New Chat',
         created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -52,8 +48,7 @@ def init_db():
     );
 
     CREATE TABLE IF NOT EXISTS user_preferences (
-        user_id BIGINT PRIMARY KEY REFERENCES users(id)
-            ON DELETE CASCADE,
+        user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         language VARCHAR(50) DEFAULT 'English',
         theme VARCHAR(30) DEFAULT 'dark',
         created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -67,16 +62,11 @@ def init_db():
         ON messages(conversation_id);
     """
 
-    try:
-        with get_connection() as conn:
-            with conn.cursor() as cursor:
-                cursor.execute(create_tables)
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(create_tables)
 
-        print("SUCCESS: ORION database tables created!")
-
-    except Exception as error:
-        print("DATABASE INITIALIZATION FAILED")
-        print(f"{type(error).__name__}: {error}")
+    print("ORION database initialization successful.")
 
 
 if __name__ == "__main__":
