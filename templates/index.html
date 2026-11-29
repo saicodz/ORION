@@ -3,7 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080d20">
 <title>ORION — Cognitive Assistant</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,662 +12,243 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root {
-    --bg: #080d20;
-    --text: #f3f0fa;
-    --muted: #a7a2b7;
-    --purple: #762be5;
-    --border: rgba(255,255,255,.10);
-}
-
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    height: 100vh;
-    overflow: hidden;
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    background:
-        radial-gradient(ellipse at 50% 35%, #30305c 0%, #151b3c 42%, #080d20 85%);
-}
-
-button, textarea, input, select { font: inherit; }
-
-button { color: inherit; cursor: pointer; }
-
-.app {
-    display: flex;
-    gap: 16px;
-    height: 100vh;
-    padding: 18px 5%;
-}
-
-.sidebar {
-    width: 215px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 22px 13px 15px;
-    background: rgba(9,13,29,.96);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 5px 28px;
-    font-family: Manrope, sans-serif;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 3px;
-}
-
-.brand-symbol {
-    width: 34px;
-    height: 34px;
-}
-
-.brand-symbol svg {
-    width: 34px;
-    height: 34px;
-}
-
-.new-chat {
-    width: 100%;
-    padding: 11px;
-    text-align: left;
-    background: linear-gradient(105deg,#6426bd,#37145d);
-    border: 1px solid rgba(190,130,255,.18);
-    border-radius: 12px;
-    font-size: 12px;
-}
-
-.side-heading {
-    margin: 25px 8px 10px;
-    color: #c0bbcf;
-    font-size: 11px;
-}
-
-.chat-history {
-    max-height: 190px;
-    overflow-y: auto;
-    margin-left: 10px;
-    padding-left: 9px;
-    border-left: 1px solid rgba(255,255,255,.13);
-}
-
-.history-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 5px;
-    padding: 8px 5px;
-    color: #aaa5b9;
-    font-size: 10px;
-    cursor: pointer;
-}
-
-.history-item.active,
-.history-item:hover {
-    color: white;
-    background: rgba(255,255,255,.07);
-}
-
-.history-title {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.delete-chat, .more-history {
-    color: #aaa;
-    background: none;
-    border: 0;
-}
-
-.more-history {
-    padding: 7px 5px;
-    text-align: left;
-    font-size: 10px;
-}
-
-.side-link {
-    display: block;
-    width: 100%;
-    padding: 9px;
-    color: #c5bfd0;
-    background: transparent;
-    border: 0;
-    text-align: left;
-    font-size: 11px;
-}
-
-.side-link:hover {
-    background: rgba(255,255,255,.07);
-}
-
-.sidebar-spacer { flex: 1; }
-
-.upgrade-card {
-    padding: 13px;
-    margin-bottom: 13px;
-    background: #15172a;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-}
-
-.upgrade-card strong { font-size: 12px; }
-
-.upgrade-card p {
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.6;
-}
-
-.upgrade-button {
-    width: 100%;
-    padding: 9px;
-    background: linear-gradient(110deg,#762bd5,#4b1c91);
-    border: 0;
-    border-radius: 10px;
-    font-size: 11px;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding-top: 11px;
-    border-top: 1px solid var(--border);
-}
-
-.profile-avatar {
-    display: grid;
-    place-items: center;
-    width: 29px;
-    height: 29px;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#8c63ce,#d47baf);
-}
-
-.profile-details { flex: 1; min-width: 0; }
-
-.profile-details strong {
-    display: block;
-    font-size: 10px;
-}
-
-.profile-details span {
-    display: block;
-    margin-top: 3px;
-    color: #918ba3;
-    font-size: 9px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.profile-menu {
-    background: transparent;
-    border: 0;
-}
-
-.main {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse at 50% 42%,rgba(76,68,130,.3),transparent 58%),
-        rgba(9,13,27,.97);
-    border: 1px solid var(--border);
-    border-radius: 23px;
-}
-
-.topbar {
-    height: 65px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-}
-
-.model-select, .account-button, .menu-button, .language-select {
-    padding: 8px 12px;
-    color: #eeeaf5;
-    background: rgba(255,255,255,.08);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 10px;
-}
-
-.model-select select {
-    color: white;
-    background: transparent;
-    border: 0;
-}
-
-.model-select option, .language-select option { color: #222; }
-
-.top-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.menu-button {
-    width: 31px;
-    height: 31px;
-    padding: 0;
-    border-radius: 50%;
-    font-size: 17px;
-}
-
-.chat-area {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 10px 20px 0;
-}
-
-.chat-content {
-    width: 100%;
-    max-width: 850px;
-    min-height: 100%;
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.welcome {
-    width: 100%;
-    padding: 8px 0 20px;
-    text-align: center;
-}
-
-.nebula-orb {
-    position: relative;
-    width: 92px;
-    height: 92px;
-    margin: 0 auto 16px;
-    display: grid;
-    place-items: center;
-}
-
-.orb-core {
-    width: 51px;
-    height: 51px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 30% 23%,white 0%,#e9a9ee 20%,#a64fcb 40%,#482d9b 75%,#151a47 100%);
-    box-shadow: 0 0 18px rgba(194,99,255,.85),0 0 45px rgba(122,55,225,.55);
-}
-
-.orb-ring {
-    position: absolute;
-    width: 82px;
-    height: 35px;
-    border: 1px solid rgba(195,139,255,.6);
-    border-radius: 50%;
-    transform: rotate(-25deg);
-}
-
-.orb-ring.two {
-    width: 73px;
-    height: 42px;
-    transform: rotate(65deg);
-}
-
-.welcome h1 {
-    margin: 0 auto 9px;
-    font-family: Manrope, sans-serif;
-    font-size: clamp(25px,3.1vw,34px);
-    font-weight: 500;
-}
 
-.welcome-description {
-    max-width: 520px;
-    margin: auto;
-    color: #b6b1c4;
-    font-size: 11px;
-    line-height: 1.7;
+:root{
+  color-scheme:dark;
+  --bg:#08090d;
+  --panel:rgba(22,23,29,.82);
+  --panel-solid:#17181f;
+  --panel-soft:rgba(255,255,255,.045);
+  --text:#f5f5f7;
+  --muted:#a1a1aa;
+  --purple:#a78bfa;
+  --accent:#c4b5fd;
+  --border:rgba(255,255,255,.105);
+  --sidebar-width:258px;
+  --content-width:860px;
+  --shadow:0 24px 80px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;height:100%;min-height:100dvh;overflow:hidden;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif;
+  font-size:15px;letter-spacing:-.012em;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(113,91,180,.19),transparent 38%),
+    radial-gradient(ellipse at 90% 100%,rgba(65,91,151,.16),transparent 42%),
+    #08090d;
+}
+button,textarea,input,select{font:inherit}
+button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #b9a5ff;outline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.app{display:flex;gap:14px;width:100%;height:100dvh;padding:14px}
+.sidebar{
+  width:var(--sidebar-width);flex-shrink:0;display:flex;flex-direction:column;
+  padding:22px 16px 15px;background:rgba(20,21,27,.78);
+  border:1px solid var(--border);border-radius:25px;overflow:hidden;
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:12px;margin:0 5px 30px;font-size:20px;font-weight:700;letter-spacing:.18em}
+.brand-symbol,.brand-symbol svg{width:36px;height:36px;flex-shrink:0}
+.brand-symbol svg{filter:drop-shadow(0 0 12px rgba(167,139,250,.35))}
+.new-chat{
+  width:100%;min-height:44px;padding:11px 14px;text-align:left;
+  background:rgba(255,255,255,.085);border:1px solid rgba(255,255,255,.13);
+  border-radius:13px;font-size:13px;font-weight:600;transition:.2s ease;
+}
+.new-chat:hover,.upgrade-button:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.new-chat:active{transform:scale(.985)}
+.side-heading{margin:27px 8px 11px;color:#a1a1aa;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.chat-history{max-height:210px;overflow-y:auto;margin-left:2px;padding-left:0}
+.history-item{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 10px;color:#b4b4bd;font-size:12px;border-radius:10px;cursor:pointer;transition:background .18s,color .18s}
+.history-item.active,.history-item:hover{color:white;background:rgba(255,255,255,.075)}
+.history-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.delete-chat,.more-history{color:#a1a1aa;background:none;border:0}
+.delete-chat{flex-shrink:0;padding:2px 5px;font-size:16px}
+.more-history{padding:9px 10px;text-align:left;font-size:12px}
+.side-link{display:block;width:100%;min-height:40px;padding:10px;color:#c4c4cc;background:transparent;border:0;border-radius:10px;text-align:left;font-size:13px;transition:.18s}
+.side-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-spacer{flex:1;min-height:15px}
+.upgrade-card{padding:14px;margin-bottom:14px;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:16px}
+.upgrade-card strong{font-size:13px}
+.upgrade-card p{color:var(--muted);font-size:11px;line-height:1.6}
+.upgrade-button{width:100%;min-height:38px;padding:9px;background:rgba(255,255,255,.09);border:1px solid var(--border);border-radius:10px;font-size:12px;transition:.2s}
+.profile{display:flex;align-items:center;gap:9px;padding-top:13px;border-top:1px solid var(--border)}
+.profile-avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#6475c7);color:#fff;font-weight:700}
+.profile-details{flex:1;min-width:0}
+.profile-details strong{display:block;font-size:12px}
+.profile-details span{display:block;margin-top:3px;color:#92929d;font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.profile-menu{width:30px;height:30px;background:transparent;border:0;border-radius:8px}
+.profile-menu:hover{background:rgba(255,255,255,.08)}
+.main{
+  flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:rgba(16,17,22,.72);border:1px solid var(--border);border-radius:25px;
+  backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:var(--shadow);
+}
+.topbar{min-height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;border-bottom:1px solid rgba(255,255,255,.07)}
+.model-select,.account-button,.menu-button,.language-select{
+  min-height:38px;padding:8px 12px;color:#eeeef2;background:rgba(255,255,255,.055);
+  border:1px solid var(--border);border-radius:11px;font-size:12px;
+}
+.model-select{display:flex;align-items:center;gap:8px}
+.model-select select{max-width:170px;color:white;background:transparent;border:0;outline:none}
+.model-select option,.language-select option{color:#222}
+.top-actions{display:flex;align-items:center;gap:9px}
+.account-button{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-button{width:38px;height:38px;padding:0;border-radius:50%;font-size:20px}
+.chat-area{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.chat-content{width:100%;max-width:var(--content-width);min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:center}
+.welcome{width:100%;padding:20px 0 32px;text-align:center}
+.nebula-orb{position:relative;width:112px;height:112px;margin:0 auto 25px;display:grid;place-items:center}
+.orb-core{width:62px;height:62px;border-radius:50%;background:radial-gradient(ellipse at 30% 23%,#fff 0%,#e9e5ff 18%,#a78bfa 42%,#5555a7 76%,#1b1c3d 100%);box-shadow:0 0 25px rgba(167,139,250,.48),0 0 70px rgba(111,105,190,.26);animation:orbGlow 5s ease-in-out infinite}
+.orb-ring{position:absolute;width:104px;height:44px;border:1px solid rgba(196,181,253,.48);border-radius:50%;transform:rotate(-25deg)}
+.orb-ring.two{width:90px;height:53px;transform:rotate(65deg);border-color:rgba(147,164,235,.36)}
+@keyframes orbGlow{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.16);transform:scale(1.035)}}
+.welcome h1{max-width:760px;margin:0 auto 12px;font-size:clamp(29px,3.5vw,43px);line-height:1.15;font-weight:650;letter-spacing:-.045em}
+.welcome-description{max-width:540px;margin:auto;color:#a6a6b0;font-size:clamp(14px,1.2vw,16px);line-height:1.75}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:700px;margin:34px auto 0}
+.nebula-prompt{min-height:108px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding:17px;text-align:left;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:17px;transition:background .2s,transform .2s,border-color .2s}
+.nebula-prompt:hover{background:rgba(255,255,255,.085);border-color:rgba(196,181,253,.28);transform:translateY(-3px)}
+.prompt-heading{display:flex;align-items:center;gap:9px}
+.prompt-icon{display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;background:rgba(167,139,250,.13);color:#c4b5fd;border-radius:9px}
+.nebula-prompt strong{font-size:13px;font-weight:600}
+.nebula-prompt small{color:#a6a6b0;font-size:11px;line-height:1.5}
+.messages{display:flex;flex-direction:column;gap:22px;width:100%;padding:22px 0}
+.message{display:flex;align-items:flex-start;gap:11px}
+.message.user{justify-content:flex-end}
+.message-body{max-width:min(82%,720px)}
+.message-name{margin-bottom:6px;color:#a1a1aa;font-size:12px}
+.message-text{padding:14px 17px;color:#eeeef2;background:rgba(255,255,255,.055);border:1px solid var(--border);border-radius:16px;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .message-text{background:rgba(137,119,190,.16);border-color:rgba(196,181,253,.16)}
+.avatar{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,#9b8ad9,#6475c7);border-radius:50%}
+.typing{color:#c4b5fd;font-size:13px}
+.input-section{flex-shrink:0;padding:12px 24px calc(20px + env(safe-area-inset-bottom))}
+.input-container{width:100%;max-width:760px;margin:auto;padding:13px 16px 11px;background:rgba(34,35,43,.88);border:1px solid rgba(255,255,255,.13);border-radius:22px;box-shadow:0 14px 50px rgba(0,0,0,.24);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.input-container textarea{display:block;width:100%;min-height:48px;max-height:150px;resize:none;padding:9px 4px;color:white;background:transparent;border:0;outline:none;font-size:16px;line-height:1.55}
+.input-container textarea::placeholder{color:#92929d}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.composer-tools,.composer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool-button,.action-button{min-height:36px;padding:8px 12px;color:#dedee5;background:rgba(255,255,255,.055);border:1px solid var(--border);border-radius:20px;font-size:12px;transition:.18s}
+.tool-button:hover,.action-button:hover{background:rgba(255,255,255,.12)}
+.action-button{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
+.send-button{background:#f5f5f7;color:#17171c;border-color:transparent;font-size:18px}
+.send-button:hover{background:#dcdce3}
+.image-preview-list{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px}
+.image-preview-item{position:relative;width:66px;height:66px;overflow:hidden;border:1px solid rgba(196,181,253,.35);border-radius:11px;background:#101116}
+.image-preview-item img{width:100%;height:100%;object-fit:cover}
+.image-preview-item button{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;background:rgba(0,0,0,.8);border:0;border-radius:50%}
+.image-preview-label{align-self:center;color:#a6a6b0;font-size:11px}
+.pdf-status{display:block;margin-top:8px;color:#a6a6b0;font-size:11px;overflow-wrap:anywhere}
+.remove-pdf-button{margin-left:7px;padding:5px 8px;color:#d8ccff;background:rgba(255,255,255,.08);border:0;border-radius:6px;font-size:11px}
+.composer-status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-top:9px;color:#92929d;font-size:11px}
+.status{color:#a9d8c2}
+.auth-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(3,4,8,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.auth-backdrop[hidden]{display:none}
+.auth-dialog{position:relative;width:min(420px,100%);max-height:min(90dvh,700px);overflow-y:auto;padding:30px;background:rgba(27,28,35,.96);border:1px solid rgba(255,255,255,.13);border-radius:22px;box-shadow:var(--shadow)}
+.auth-close{position:absolute;top:10px;right:14px;width:35px;height:35px;background:none;border:0;font-size:24px;color:#aaa}
+.auth-dialog h2{text-align:center;font-size:23px;letter-spacing:-.03em}
+.auth-dialog p{color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+.auth-dialog label{display:block;margin:15px 0;color:#d1d1d8;font-size:12px}
+.auth-dialog input{width:100%;min-height:43px;margin-top:7px;padding:11px;color:white;background:#101116;border:1px solid var(--border);border-radius:10px;font-size:16px}
+.auth-submit{width:100%;min-height:44px;padding:12px;background:#f5f5f7;color:#17171c;border:0;border-radius:10px;font-weight:650}
+.auth-switch,.auth-guest,.auth-logout{width:100%;min-height:40px;margin-top:10px;padding:8px;color:#c4b5fd;background:transparent;border:0}
+.auth-error{color:#ff8b9b;font-size:12px}
+.sidebar-backdrop{display:none}
+@media(max-width:1100px){
+  :root{--sidebar-width:225px}
+  .app{padding:10px;gap:10px}
+  .sidebar{padding:19px 12px 13px}
+  .topbar,.chat-area,.input-section{padding-left:17px;padding-right:17px}
+}
+@media(max-width:800px){
+  :root{--sidebar-width:205px}
+  .feature-grid{gap:9px}
+  .nebula-prompt{padding:13px}
+  .welcome h1{font-size:clamp(26px,4vw,36px)}
+  .topbar{min-height:62px}
+  .language-select{max-width:130px}
+}
+@media(max-width:680px){
+  .app{position:relative;padding:0;gap:0}
+  .main{width:100%;height:100%;border:0;border-radius:0}
+  .sidebar{position:fixed;z-index:42;top:0;bottom:0;left:0;width:min(290px,84vw);height:100dvh;padding:22px 15px calc(18px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;border-left:0;transform:translateX(-105%);transition:transform .25s ease;box-shadow:15px 0 45px rgba(0,0,0,.4)}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar-backdrop{position:fixed;z-index:41;inset:0;display:block;visibility:hidden;opacity:0;background:rgba(0,0,0,.55);transition:opacity .25s,visibility .25s}
+  .sidebar-backdrop.visible{visibility:visible;opacity:1}
+  .topbar{min-height:60px;padding:0 12px;gap:7px}
+  .model-select,.account-button,.language-select{min-height:36px;padding:7px 9px;font-size:11px}
+  .model-select select{max-width:115px}
+  .top-actions{gap:6px}
+  .account-button{max-width:82px}
+  .menu-button{width:36px;height:36px;flex-shrink:0}
+  .chat-area{padding:12px 15px 0}
+  .chat-content{justify-content:flex-start}
+  .welcome{padding:clamp(24px,7vh,65px) 0 25px}
+  .nebula-orb{width:90px;height:90px;margin-bottom:20px}
+  .orb-core{width:51px;height:51px}
+  .orb-ring{width:80px;height:35px}
+  .orb-ring.two{width:72px;height:42px}
+  .welcome h1{max-width:480px;font-size:clamp(26px,6.5vw,34px);line-height:1.2}
+  .welcome-description{max-width:420px;padding:0 8px;font-size:14px;line-height:1.65}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+  .nebula-prompt{min-height:105px;padding:12px;gap:8px}
+  .nebula-prompt strong{font-size:12px}
+  .nebula-prompt small{font-size:11px}
+  .prompt-icon{width:28px;height:28px}
+  .messages{gap:17px;padding:16px 0}
+  .message{gap:8px}
+  .message-body{max-width:88%}
+  .message-name{font-size:11px}
+  .message-text{padding:11px 13px;font-size:14px;line-height:1.65}
+  .avatar{width:30px;height:30px}
+  .input-section{padding:8px 10px calc(11px + env(safe-area-inset-bottom))}
+  .input-container{padding:10px 12px 9px;border-radius:19px}
+  .input-container textarea{min-height:43px;max-height:120px;padding:8px 3px;font-size:16px}
+  .composer-tools,.composer-actions{gap:6px}
+  .tool-button{min-height:36px;padding:7px 10px;font-size:11px}
+  .action-button{width:36px;height:36px;min-height:36px}
+  .composer-status{font-size:10px}
+  .image-preview-item{width:56px;height:56px}
+  .auth-dialog{padding:25px 20px}
+}
+@media(max-width:390px){
+  .topbar{padding:0 8px}
+  .model-select{gap:5px;padding:6px 7px}
+  .model-select select{max-width:100px}
+  .language-select{max-width:95px;padding:6px}
+  .account-button{max-width:62px;padding:6px}
+  .welcome h1{font-size:25px}
+  .welcome-description{font-size:13px}
+  .feature-grid{gap:8px}
+  .nebula-prompt{min-height:100px;padding:10px}
+  .nebula-prompt strong{font-size:11px}
+  .nebula-prompt small{font-size:10px}
+  .tool-button{padding:7px 8px;font-size:10px}
+  .composer-status span:last-child{font-size:9px}
+}
+@media(max-width:340px){
+  .feature-grid{grid-template-columns:1fr}
+  .nebula-prompt{min-height:78px}
+  .language-select{display:none}
+  .composer-status span:last-child{display:none}
+}
+@media(max-height:600px) and (min-width:681px){
+  .welcome{padding:5px 0 15px}
+  .nebula-orb{width:70px;height:70px;margin-bottom:10px}
+  .orb-core{width:42px;height:42px}
+  .orb-ring{width:65px;height:29px}
+  .orb-ring.two{width:60px;height:35px}
+  .feature-grid{margin-top:17px}
+  .nebula-prompt{min-height:75px}
+  .input-section{padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 10px;
-    max-width: 590px;
-    margin: 25px auto 0;
-}
-
-.nebula-prompt {
-    min-height: 88px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 12px;
-    text-align: left;
-    background: rgba(68,51,95,.45);
-    border: 1px solid rgba(204,164,255,.17);
-    border-radius: 15px;
-}
-
-.nebula-prompt:hover {
-    background: rgba(91,57,128,.45);
-}
-
-.prompt-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.prompt-icon {
-    display: grid;
-    place-items: center;
-    width: 23px;
-    height: 23px;
-    background: rgba(255,255,255,.1);
-    border-radius: 7px;
-}
-
-.nebula-prompt strong { font-size: 10px; }
-
-.nebula-prompt small {
-    color: #c1bbd0;
-    font-size: 9px;
-    line-height: 1.45;
-}
-
-.messages {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    width: 100%;
-    padding: 18px 0;
-}
-
-.message {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.message.user { justify-content: flex-end; }
-
-.message-body { max-width: 80%; }
-
-.message-name {
-    margin-bottom: 5px;
-    color: #b4adbf;
-    font-size: 10px;
-}
-
-.message-text {
-    padding: 12px 15px;
-    color: #eeeaf4;
-    background: rgba(255,255,255,.07);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    font-size: 12px;
-    line-height: 1.7;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.message.user .message-text {
-    background: rgba(104,52,161,.35);
-}
-
-.avatar {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(135deg,#742fd0,#bd70c7);
-    border-radius: 50%;
-}
-
-.typing { color: #c4a4ed; font-size: 11px; }
-
-.input-section {
-    flex-shrink: 0;
-    padding: 10px 20px 25px;
-}
-
-.input-container {
-    width: 100%;
-    max-width: 670px;
-    margin: auto;
-    padding: 12px 15px 10px;
-    background: rgba(35,37,54,.92);
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 22px;
-    box-shadow: 0 15px 45px rgba(0,0,0,.25);
-}
-
-.input-container textarea {
-    display: block;
-    width: 100%;
-    min-height: 45px;
-    max-height: 130px;
-    resize: none;
-    padding: 8px 4px;
-    color: white;
-    background: transparent;
-    border: 0;
-    outline: none;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.input-container textarea::placeholder { color: #aaa6b7; }
-
-.composer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.composer-tools, .composer-actions {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-}
-
-.tool-button, .action-button {
-    padding: 7px 10px;
-    color: #ded9e8;
-    background: rgba(5,8,22,.3);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    font-size: 9px;
-}
-
-.action-button {
-    width: 31px;
-    height: 31px;
-    padding: 0;
-    border-radius: 50%;
-}
-
-.send-button {
-    background: linear-gradient(140deg,#883be0,#5924a9);
-    font-size: 17px;
-}
-
-.image-preview-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-top: 9px;
-}
-
-.image-preview-item {
-    position: relative;
-    width: 65px;
-    height: 65px;
-    overflow: hidden;
-    border: 1px solid rgba(210,170,255,.35);
-    border-radius: 9px;
-    background: #101327;
-}
-
-.image-preview-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.image-preview-item button {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 19px;
-    height: 19px;
-    padding: 0;
-    background: rgba(0,0,0,.75);
-    border: 0;
-    border-radius: 50%;
-}
-
-.image-preview-label {
-    align-self: center;
-    color: #b9b1c7;
-    font-size: 9px;
-}
-
-.pdf-status {
-    display: block;
-    margin-top: 7px;
-    color: #b9b1c7;
-    font-size: 9px;
-}
-
-.remove-pdf-button {
-    margin-left: 7px;
-    padding: 3px 7px;
-    color: #e8c9ff;
-    background: rgba(255,255,255,.08);
-    border: 0;
-    border-radius: 5px;
-    font-size: 9px;
-}
-
-.composer-status {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 8px;
-    color: #aaa5b6;
-    font-size: 9px;
-}
-
-.status { color: #a9d8c2; }
-
-button:disabled { opacity: .5; cursor: not-allowed; }
-
-.auth-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: rgba(2,4,14,.78);
-    backdrop-filter: blur(12px);
-}
-
-.auth-backdrop[hidden] { display: none; }
-
-.auth-dialog {
-    position: relative;
-    width: min(400px,100%);
-    padding: 28px;
-    background: #15172a;
-    border: 1px solid rgba(190,140,255,.25);
-    border-radius: 18px;
-}
-
-.auth-close {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    background: none;
-    border: 0;
-    font-size: 23px;
-}
-
-.auth-dialog h2 { text-align: center; font-size: 20px; }
-
-.auth-dialog p {
-    color: var(--muted);
-    font-size: 12px;
-    text-align: center;
-}
-
-.auth-dialog label {
-    display: block;
-    margin: 13px 0;
-    color: #d1ccdc;
-    font-size: 11px;
-}
-
-.auth-dialog input {
-    width: 100%;
-    margin-top: 7px;
-    padding: 11px;
-    color: white;
-    background: #090d1d;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-}
-
-.auth-submit {
-    width: 100%;
-    padding: 12px;
-    background: linear-gradient(120deg,#742fd0,#a14cbd);
-    border: 0;
-    border-radius: 9px;
-}
-
-.auth-switch, .auth-guest, .auth-logout {
-    width: 100%;
-    margin-top: 10px;
-    padding: 8px;
-    color: #d3b9ef;
-    background: transparent;
-    border: 0;
-}
-
-.auth-error { color: #ff8b9b; font-size: 11px; }
-
-@media(max-width:950px) {
-    .app { padding: 10px; gap: 10px; }
-    .sidebar { width: 190px; }
-}
-
-@media(max-width:680px) {
-    .app { padding: 0; gap: 0; }
-    .sidebar { display: none; }
-    .main { border: 0; border-radius: 0; }
-    .topbar { padding: 0 12px; }
-    .chat-area { padding: 8px 12px 0; }
-    .welcome h1 { font-size: 25px; }
-    .feature-grid { grid-template-columns: 1fr; max-width: 340px; }
-    .input-section { padding: 8px 10px 14px; }
-    .message-body { max-width: 88%; }
-    .language-select { max-width: 105px; }
-}
 </style>
 </head>
 
@@ -674,11 +256,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 <div class="app">
 
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
 
     <div class="brand">
         <div class="brand-symbol">
-            <svg viewBox="0 0 48 48" fill="none">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
                 <path d="M24 3.5 42 13.8V34L24 44.5 6 34V13.8L24 3.5Z" fill="#762be5"/>
                 <path d="M24 12.2 34 18V29.8L24 35.6 14 29.8V18L24 12.2Z" stroke="#B68BFF" stroke-width="1.5"/>
                 <path d="M16 25.5 24 16.5 32 25.5 24 32 16 25.5Z" fill="#A879FF"/>
@@ -719,6 +301,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 </aside>
 
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <main class="main">
 
@@ -726,7 +309,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
     <div class="model-select">
         ✦
-        <select id="modelSelect">
+        <select id="modelSelect" aria-label="Select assistant">
             <option value="orion">ORION Assistant</option>
             <option value="gemini">Gemini AI</option>
         </select>
@@ -734,7 +317,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
     <div class="top-actions">
 
-        <select class="language-select" id="languageSelect">
+        <select class="language-select" id="languageSelect" aria-label="Voice language">
             <option value="en-IN">English (India)</option>
             <option value="en-GB">English (UK)</option>
             <option value="en-US">English (US)</option>
@@ -750,12 +333,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
         </select>
 
         <button class="account-button" id="accountButton">Guest</button>
-        <button class="menu-button" id="mainMenuButton">···</button>
+        <button class="menu-button" id="mainMenuButton" aria-label="Open navigation menu" aria-expanded="false">···</button>
 
     </div>
 
 </header>
-
 
 <section class="chat-area" id="chatArea">
 
@@ -763,7 +345,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
     <div class="welcome" id="welcome">
 
-        <div class="nebula-orb">
+        <div class="nebula-orb" aria-hidden="true">
             <div class="orb-ring"></div>
             <div class="orb-ring two"></div>
             <div class="orb-core"></div>
@@ -815,7 +397,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 </section>
 
-
 <section class="input-section">
 
 <div class="input-container">
@@ -824,6 +405,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
         id="userInput"
         placeholder="Send a message or attach a file..."
         rows="1"
+        aria-label="Message ORION"
     ></textarea>
 
     <div class="composer-bottom">
@@ -857,9 +439,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
         <div class="composer-actions">
 
-            <button class="action-button" id="micButton">🎙</button>
+            <button class="action-button" id="micButton" aria-label="Voice input">🎙</button>
 
-            <button class="action-button send-button" id="sendButton">
+            <button class="action-button send-button" id="sendButton" aria-label="Send message">
                 ➤
             </button>
 
@@ -888,14 +470,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 </main>
 </div>
 
-
 <!-- ACCOUNT DIALOG -->
 
 <div class="auth-backdrop" id="authBackdrop" hidden>
 
-<section class="auth-dialog">
+<section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
 
-    <button class="auth-close" id="authClose">×</button>
+    <button class="auth-close" id="authClose" aria-label="Close dialog">×</button>
 
     <h2 id="authTitle">Welcome back</h2>
 
@@ -907,20 +488,20 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
         <label id="nameLabel" hidden>
             Display name
-            <input id="authName" name="display_name">
+            <input id="authName" name="display_name" autocomplete="name">
         </label>
 
         <label>
             Email address
-            <input id="authEmail" type="email" required>
+            <input id="authEmail" type="email" autocomplete="email" required>
         </label>
 
         <label>
             Password
-            <input id="authPassword" type="password" minlength="8" required>
+            <input id="authPassword" type="password" minlength="8" autocomplete="current-password" required>
         </label>
 
-        <div class="auth-error" id="authError"></div>
+        <div class="auth-error" id="authError" role="alert"></div>
 
         <button class="auth-submit" id="authSubmit" type="submit">
             Sign in
@@ -944,9 +525,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 </div>
 
-
 <script>
-
 const input = document.getElementById("userInput");
 const sendButton = document.getElementById("sendButton");
 const micButton = document.getElementById("micButton");
@@ -967,6 +546,10 @@ const removePdfButton = document.getElementById("removePdfButton");
 const imageInput = document.getElementById("imageInput");
 const imageButton = document.getElementById("imageButton");
 const imagePreviewList = document.getElementById("imagePreviewList");
+
+const sidebar = document.getElementById("sidebar");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+const mainMenuButton = document.getElementById("mainMenuButton");
 
 const STORAGE_KEY = "my_ai_assistant_chats";
 
@@ -997,6 +580,39 @@ let authMode = "login";
 
 
 // -------------------------
+// MOBILE SIDEBAR
+// -------------------------
+
+function openMobileSidebar() {
+    sidebar.classList.add("mobile-open");
+    sidebarBackdrop.classList.add("visible");
+    mainMenuButton.setAttribute("aria-expanded", "true");
+}
+
+function closeMobileSidebar() {
+    sidebar.classList.remove("mobile-open");
+    sidebarBackdrop.classList.remove("visible");
+    mainMenuButton.setAttribute("aria-expanded", "false");
+}
+
+mainMenuButton.addEventListener("click", () => {
+    if (sidebar.classList.contains("mobile-open")) {
+        closeMobileSidebar();
+    } else {
+        openMobileSidebar();
+    }
+});
+
+sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 680) {
+        closeMobileSidebar();
+    }
+});
+
+
+// -------------------------
 // CHAT HISTORY
 // -------------------------
 
@@ -1007,16 +623,13 @@ function saveChats() {
     );
 }
 
-
 function loadSavedChats() {
-
     try {
         chats = JSON.parse(
             localStorage.getItem(STORAGE_KEY) || "[]"
         );
 
         if (!Array.isArray(chats)) chats = [];
-
     } catch {
         chats = [];
     }
@@ -1024,9 +637,7 @@ function loadSavedChats() {
     renderChatHistory();
 }
 
-
 function createChat() {
-
     const chat = {
         id: Date.now().toString(),
         title: "New conversation",
@@ -1041,9 +652,7 @@ function createChat() {
     renderChatHistory();
 }
 
-
 function saveCurrentConversation() {
-
     const chat = chats.find(
         item => item.id === currentChatId
     );
@@ -1070,13 +679,10 @@ function saveCurrentConversation() {
     renderChatHistory();
 }
 
-
 function renderChatHistory() {
-
     chatHistoryList.innerHTML = "";
 
     chats.forEach(chat => {
-
         const item = document.createElement("div");
 
         item.className =
@@ -1092,9 +698,9 @@ function renderChatHistory() {
         del.className = "delete-chat";
         del.textContent = "×";
         del.title = "Delete conversation";
+        del.setAttribute("aria-label", "Delete conversation");
 
         del.onclick = event => {
-
             event.stopPropagation();
 
             if (!confirm("Delete this conversation?")) return;
@@ -1113,16 +719,16 @@ function renderChatHistory() {
 
         item.append(title, del);
 
-        item.onclick = () => openChat(chat.id);
+        item.onclick = () => {
+            openChat(chat.id);
+            closeMobileSidebar();
+        };
 
         chatHistoryList.appendChild(item);
-
     });
 }
 
-
 function openChat(id) {
-
     if (activeStreamController) {
         activeStreamController.abort();
     }
@@ -1154,9 +760,7 @@ function openChat(id) {
     chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-
 function startNewChat() {
-
     if (activeStreamController) {
         activeStreamController.abort();
     }
@@ -1176,11 +780,11 @@ function startNewChat() {
     renderChatHistory();
 
     statusText.textContent = "New conversation started";
+
+    closeMobileSidebar();
 }
 
-
 function addMessage(role, content) {
-
     const row = document.createElement("div");
 
     row.className = "message " + role;
@@ -1201,7 +805,6 @@ function addMessage(role, content) {
     text.textContent = content;
 
     body.append(name, text);
-
     row.append(avatar, body);
 
     messages.appendChild(row);
@@ -1211,9 +814,7 @@ function addMessage(role, content) {
     return text;
 }
 
-
 function showTyping() {
-
     const row = document.createElement("div");
 
     row.id = "typingMessage";
@@ -1240,7 +841,6 @@ function showTyping() {
     messages.appendChild(row);
 }
 
-
 function removeTyping() {
     document.getElementById("typingMessage")?.remove();
 }
@@ -1251,11 +851,9 @@ function removeTyping() {
 // -------------------------
 
 function renderImagePreviews() {
-
     imagePreviewList.innerHTML = "";
 
     attachedImages.forEach(image => {
-
         const item = document.createElement("div");
         item.className = "image-preview-item";
 
@@ -1270,7 +868,6 @@ function renderImagePreviews() {
         remove.title = "Remove " + image.name;
 
         remove.onclick = () => {
-
             attachedImages = attachedImages.filter(
                 entry => entry.id !== image.id
             );
@@ -1279,13 +876,10 @@ function renderImagePreviews() {
         };
 
         item.append(preview, remove);
-
         imagePreviewList.appendChild(item);
-
     });
 
     if (attachedImages.length) {
-
         const label = document.createElement("span");
 
         label.className = "image-preview-label";
@@ -1298,19 +892,13 @@ function renderImagePreviews() {
     }
 }
 
-
 function clearImages() {
-
     attachedImages = [];
-
     imageInput.value = "";
-
     renderImagePreviews();
 }
 
-
 imageButton.addEventListener("click", () => {
-
     if (attachedImages.length >= MAX_IMAGES) {
         statusText.textContent = "Maximum 3 images allowed.";
         return;
@@ -1319,9 +907,7 @@ imageButton.addEventListener("click", () => {
     imageInput.click();
 });
 
-
 imageInput.addEventListener("change", async () => {
-
     const files = Array.from(imageInput.files || []);
 
     imageInput.value = "";
@@ -1334,7 +920,6 @@ imageInput.addEventListener("change", async () => {
     }
 
     for (const file of files) {
-
         if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
             statusText.textContent = "Use JPG, PNG or WEBP images.";
             continue;
@@ -1347,9 +932,7 @@ imageInput.addEventListener("change", async () => {
         }
 
         try {
-
             const dataUrl = await new Promise((resolve, reject) => {
-
                 const reader = new FileReader();
 
                 reader.onload = () => resolve(reader.result);
@@ -1359,7 +942,6 @@ imageInput.addEventListener("change", async () => {
                 );
 
                 reader.readAsDataURL(file);
-
             });
 
             attachedImages.push({
@@ -1370,9 +952,7 @@ imageInput.addEventListener("change", async () => {
                 name: file.name,
                 dataUrl: dataUrl
             });
-
         } catch (error) {
-
             statusText.textContent = error.message;
         }
     }
@@ -1382,7 +962,6 @@ imageInput.addEventListener("change", async () => {
     if (attachedImages.length) {
         statusText.textContent = "Images ready to send";
     }
-
 });
 
 
@@ -1391,7 +970,6 @@ imageInput.addEventListener("change", async () => {
 // -------------------------
 
 async function sendMessage(text) {
-
     text = text.trim();
 
     if ((!text && !attachedImages.length) || isWaiting) {
@@ -1449,11 +1027,9 @@ async function sendMessage(text) {
     let answer = "";
 
     try {
-
         activeStreamController = new AbortController();
 
         const response = await fetch("/stream", {
-
             method: "POST",
 
             headers: {
@@ -1461,23 +1037,16 @@ async function sendMessage(text) {
             },
 
             body: JSON.stringify({
-
                 command: text,
-
                 history: previousHistory,
-
                 document_context: attachedDocumentContext,
-
                 images: imagesToSend
-
             }),
 
             signal: activeStreamController.signal
-
         });
 
         if (!response.ok) {
-
             let message = "Server error: " + response.status;
 
             try {
@@ -1496,14 +1065,12 @@ async function sendMessage(text) {
         const assistantText = addMessage("assistant", "");
 
         const reader = response.body.getReader();
-
         const decoder = new TextDecoder();
 
         let buffer = "";
         let finished = false;
 
         while (!finished) {
-
             const result = await reader.read();
 
             if (result.done) break;
@@ -1518,9 +1085,7 @@ async function sendMessage(text) {
             buffer = events.pop() || "";
 
             for (const event of events) {
-
                 for (const line of event.split("\n")) {
-
                     if (!line.startsWith("data: ")) continue;
 
                     const payload = line.slice(6).trim();
@@ -1543,7 +1108,6 @@ async function sendMessage(text) {
                     }
 
                     if (data.text) {
-
                         answer += data.text;
 
                         assistantText.textContent = answer;
@@ -1557,7 +1121,6 @@ async function sendMessage(text) {
         }
 
         if (answer) {
-
             conversationHistory.push({
                 role: "assistant",
                 content: answer
@@ -1571,11 +1134,9 @@ async function sendMessage(text) {
         statusText.textContent = "Ready to help";
 
     } catch (error) {
-
         removeTyping();
 
         if (error.name !== "AbortError") {
-
             console.error(error);
 
             addMessage(
@@ -1587,7 +1148,6 @@ async function sendMessage(text) {
         }
 
     } finally {
-
         isWaiting = false;
 
         sendButton.disabled = false;
@@ -1601,42 +1161,31 @@ async function sendMessage(text) {
     }
 }
 
-
 sendButton.addEventListener("click", () => {
     sendMessage(input.value);
 });
 
-
 input.addEventListener("keydown", event => {
-
     if (event.key === "Enter" && !event.shiftKey) {
-
         event.preventDefault();
-
         sendMessage(input.value);
     }
 });
 
-
 input.addEventListener("input", () => {
-
     input.style.height = "auto";
 
     input.style.height =
-        Math.min(input.scrollHeight, 130) + "px";
+        Math.min(input.scrollHeight, 150) + "px";
 });
-
 
 document.getElementById("newChatButton").addEventListener(
     "click",
     startNewChat
 );
 
-
 document.querySelectorAll(".nebula-prompt").forEach(card => {
-
     card.addEventListener("click", () => {
-
         input.value = card.dataset.prompt || "";
 
         input.focus();
@@ -1654,9 +1203,7 @@ function setPdfStatus(text) {
     pdfStatus.textContent = text;
 }
 
-
 function clearAttachedPdf(showMessage = true) {
-
     attachedDocumentContext = "";
 
     pdfInput.value = "";
@@ -1666,14 +1213,11 @@ function clearAttachedPdf(showMessage = true) {
     setPdfStatus(showMessage ? "PDF removed" : "");
 }
 
-
 uploadPdfButton.addEventListener("click", () => {
     pdfInput.click();
 });
 
-
 pdfInput.addEventListener("change", async () => {
-
     const file = pdfInput.files?.[0];
 
     if (!file) return;
@@ -1695,7 +1239,6 @@ pdfInput.addEventListener("change", async () => {
     setPdfStatus("Reading PDF...");
 
     try {
-
         const form = new FormData();
 
         form.append("file", file);
@@ -1722,17 +1265,13 @@ pdfInput.addEventListener("change", async () => {
         removePdfButton.hidden = false;
 
     } catch (error) {
-
         setPdfStatus(error.message);
 
     } finally {
-
         uploadPdfButton.disabled = false;
-
         pdfInput.value = "";
     }
 });
-
 
 removePdfButton.addEventListener("click", () => {
     clearAttachedPdf(true);
@@ -1748,14 +1287,12 @@ const SpeechRecognition =
     window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
-
     recognition = new SpeechRecognition();
 
     recognition.continuous = false;
     recognition.interimResults = false;
 
     recognition.onstart = () => {
-
         isListening = true;
 
         micButton.textContent = "🔴";
@@ -1764,7 +1301,6 @@ if (SpeechRecognition) {
     };
 
     recognition.onresult = event => {
-
         const spoken =
             event.results[0][0].transcript.trim();
 
@@ -1778,7 +1314,6 @@ if (SpeechRecognition) {
     };
 
     recognition.onend = () => {
-
         isListening = false;
 
         micButton.textContent = "🎙";
@@ -1789,16 +1324,13 @@ if (SpeechRecognition) {
     };
 
 } else {
-
     micButton.disabled = true;
 
     micButton.title =
         "Speech recognition is unavailable in this browser";
 }
 
-
 micButton.addEventListener("click", () => {
-
     if (!recognition || isWaiting) return;
 
     if (isListening) {
@@ -1815,20 +1347,13 @@ micButton.addEventListener("click", () => {
 // -------------------------
 
 const backdrop = document.getElementById("authBackdrop");
-
 const authForm = document.getElementById("authForm");
-
 const authSwitch = document.getElementById("authSwitch");
-
 const authGuest = document.getElementById("authGuest");
-
 const authLogout = document.getElementById("authLogout");
-
 const authError = document.getElementById("authError");
 
-
 function setAuthMode(mode) {
-
     authMode = mode;
 
     const registering = mode === "register";
@@ -1845,6 +1370,9 @@ function setAuthMode(mode) {
 
     document.getElementById("authName").required = registering;
 
+    document.getElementById("authPassword").autocomplete =
+        registering ? "new-password" : "current-password";
+
     document.getElementById("authSubmit").textContent =
         registering ? "Create account" : "Sign in";
 
@@ -1856,20 +1384,18 @@ function setAuthMode(mode) {
     authError.textContent = "";
 }
 
-
 function openAccountDialog() {
+    closeMobileSidebar();
 
     backdrop.hidden = false;
 
     if (signedIn) {
-
         authForm.hidden = true;
         authSwitch.hidden = true;
         authGuest.hidden = true;
         authLogout.hidden = false;
 
     } else {
-
         authForm.hidden = false;
         authSwitch.hidden = false;
         authGuest.hidden = false;
@@ -1878,7 +1404,6 @@ function openAccountDialog() {
         setAuthMode("login");
     }
 }
-
 
 document.getElementById("accountButton").onclick =
     openAccountDialog;
@@ -1890,20 +1415,23 @@ document.getElementById("authClose").onclick = () => {
     backdrop.hidden = true;
 };
 
+backdrop.addEventListener("click", event => {
+    if (event.target === backdrop) {
+        backdrop.hidden = true;
+    }
+});
+
 authGuest.onclick = () => {
     backdrop.hidden = true;
 };
 
 authSwitch.onclick = () => {
-
     setAuthMode(
         authMode === "login" ? "register" : "login"
     );
 };
 
-
 authForm.addEventListener("submit", async event => {
-
     event.preventDefault();
 
     authError.textContent = "";
@@ -1911,20 +1439,16 @@ authForm.addEventListener("submit", async event => {
     const registering = authMode === "register";
 
     const payload = {
-
         email: document.getElementById("authEmail").value.trim(),
-
         password: document.getElementById("authPassword").value
     };
 
     if (registering) {
-
         payload.display_name =
             document.getElementById("authName").value.trim();
     }
 
     try {
-
         const response = await fetch(
             registering ? "/register" : "/login",
             {
@@ -1964,16 +1488,12 @@ authForm.addEventListener("submit", async event => {
         authForm.reset();
 
     } catch (error) {
-
         authError.textContent = error.message;
     }
 });
 
-
 authLogout.onclick = async () => {
-
     try {
-
         const response = await fetch("/logout", {
             method: "POST",
             credentials: "same-origin"
@@ -1994,19 +1514,22 @@ authLogout.onclick = async () => {
         document.getElementById("profileEmail").textContent =
             "Using ORION as guest";
 
+        authForm.hidden = false;
+        authSwitch.hidden = false;
+        authGuest.hidden = false;
+        authLogout.hidden = true;
+
+        setAuthMode("login");
+
         backdrop.hidden = true;
 
     } catch (error) {
-
         authError.textContent = error.message;
     }
 };
 
-
 async function checkAccount() {
-
     try {
-
         const response = await fetch("/me", {
             credentials: "same-origin"
         });
@@ -2018,7 +1541,6 @@ async function checkAccount() {
         signedIn = Boolean(data.authenticated);
 
         if (signedIn && data.user) {
-
             const displayName =
                 data.user.display_name || "Account";
 
@@ -2033,7 +1555,6 @@ async function checkAccount() {
         }
 
     } catch (error) {
-
         console.warn("Account check unavailable", error);
     }
 }
@@ -2044,10 +1565,12 @@ async function checkAccount() {
 // -------------------------
 
 document.getElementById("settingsButton").onclick = () => {
+    closeMobileSidebar();
     alert("ORION settings will be added here.");
 };
 
 document.getElementById("helpButton").onclick = () => {
+    closeMobileSidebar();
     alert("ORION Help & Updates");
 };
 
@@ -2056,15 +1579,10 @@ document.getElementById("upgradeButton").onclick = () => {
 };
 
 document.getElementById("moreHistoryButton").onclick = () => {
-
     chatHistoryList.style.maxHeight =
         chatHistoryList.style.maxHeight === "none"
-            ? "190px"
+            ? "210px"
             : "none";
-};
-
-document.getElementById("mainMenuButton").onclick = () => {
-    alert("ORION menu");
 };
 
 
