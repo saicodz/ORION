@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -152,7 +153,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .auth-error{color:#ff8b9b;font-size:12px}
 .sidebar-backdrop{display:none}
 
-/* Menu, Settings and dark-mode controls */
 .sidebar-tools{margin-top:14px}
 .menu-wrapper{position:relative;flex-shrink:0}
 .menu-dropdown{
@@ -459,12 +459,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 </div>
 
-<!-- ACCOUNT DIALOG -->
 <div class="auth-backdrop" id="authBackdrop" hidden>
 <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="auth-close" id="authClose" type="button" aria-label="Close dialog">×</button>
     <h2 id="authTitle">Welcome back</h2>
-    <p id="authDescription">Sign in to your ORION account.</p>
+    <p id="authDescription">Sign in to sync your conversations.</p>
 
     <form id="authForm">
         <label id="nameLabel" hidden>
@@ -489,7 +488,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 </div>
 
-<!-- SETTINGS DIALOG -->
 <div class="settings-backdrop" id="settingsBackdrop" hidden>
 <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="settings-header">
@@ -556,7 +554,6 @@ const chatArea = document.getElementById("chatArea");
 
 const statusText = document.getElementById("status");
 const languageSelect = document.getElementById("languageSelect");
-const modelSelect = document.getElementById("modelSelect");
 
 const chatHistoryList = document.getElementById("chatHistoryList");
 
@@ -574,7 +571,6 @@ const sidebarBackdrop = document.getElementById("sidebarBackdrop");
 const mainMenuButton = document.getElementById("mainMenuButton");
 
 const STORAGE_KEY = "my_ai_assistant_chats";
-const SETTINGS_KEY = "orion_ai_settings";
 
 const MAX_IMAGES = 3;
 const MAX_IMAGE_SIZE = 3 * 1024 * 1024;
@@ -590,7 +586,6 @@ let currentChatId = null;
 let conversationHistory = [];
 let isWaiting = false;
 let attachedDocumentContext = "";
-let attachedPdfName = "";
 let attachedImages = [];
 let recognition = null;
 let isListening = false;
@@ -599,9 +594,7 @@ let signedIn = false;
 let authMode = "login";
 
 
-// -------------------------
 // MOBILE SIDEBAR + MENU + SETTINGS
-// -------------------------
 
 function openMobileSidebar() {
     sidebar.classList.add("mobile-open");
@@ -612,51 +605,56 @@ function openMobileSidebar() {
 function closeMobileSidebar() {
     sidebar.classList.remove("mobile-open");
     sidebarBackdrop.classList.remove("visible");
+    mainMenuButton.setAttribute("aria-expanded", "false");
 }
 
-sidebarBackdrop.addEventListener("click", closeMobileSidebar);
-
 const menuDropdown = document.getElementById("menuDropdown");
-
-mainMenuButton.addEventListener("click", event => {
-    event.stopPropagation();
-    menuDropdown.hidden = !menuDropdown.hidden;
-    mainMenuButton.setAttribute("aria-expanded", String(!menuDropdown.hidden));
-});
-
-document.addEventListener("click", event => {
-    if (!event.target.closest(".menu-wrapper")) {
-        menuDropdown.hidden = true;
-        mainMenuButton.setAttribute("aria-expanded", "false");
-    }
-});
-
-document.getElementById("menuSettings").onclick = () => {
-    menuDropdown.hidden = true;
-    openSettings();
-};
-
-document.getElementById("menuAccount").onclick = () => {
-    menuDropdown.hidden = true;
-    openAccountDialog();
-};
-
-document.getElementById("menuNewChat").onclick = () => {
-    menuDropdown.hidden = true;
-    startNewChat();
-};
-
-document.getElementById("settingsButton").onclick = openSettings;
-
 const settingsBackdrop = document.getElementById("settingsBackdrop");
 const settingsLanguage = document.getElementById("settingsLanguage");
 const settingsModel = document.getElementById("settingsModel");
 
+function closeMainMenu() {
+    menuDropdown.hidden = true;
+    mainMenuButton.setAttribute("aria-expanded", "false");
+}
+
+mainMenuButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (window.innerWidth <= 680) {
+        if (sidebar.classList.contains("mobile-open")) {
+            closeMobileSidebar();
+        } else {
+            openMobileSidebar();
+        }
+        return;
+    }
+
+    menuDropdown.hidden = !menuDropdown.hidden;
+    mainMenuButton.setAttribute("aria-expanded", String(!menuDropdown.hidden));
+});
+
+document.addEventListener("click", (event) => {
+    if (!event.target.closest(".menu-wrapper")) {
+        closeMainMenu();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeMainMenu();
+        settingsBackdrop.hidden = true;
+        backdrop.hidden = true;
+    }
+});
+
 function openSettings() {
+    closeMainMenu();
     closeMobileSidebar();
 
     settingsLanguage.value = languageSelect.value;
-    settingsModel.value = modelSelect.value;
+    settingsModel.value = document.getElementById("modelSelect").value;
+
     settingsBackdrop.hidden = false;
 }
 
@@ -664,175 +662,152 @@ function closeSettings() {
     settingsBackdrop.hidden = true;
 }
 
-document.getElementById("settingsClose").onclick = closeSettings;
-document.getElementById("settingsDone").onclick = closeSettings;
+document.getElementById("settingsButton").addEventListener("click", openSettings);
+document.getElementById("menuSettings").addEventListener("click", openSettings);
+document.getElementById("settingsClose").addEventListener("click", closeSettings);
+document.getElementById("settingsDone").addEventListener("click", closeSettings);
 
-settingsBackdrop.addEventListener("click", event => {
+settingsBackdrop.addEventListener("click", (event) => {
     if (event.target === settingsBackdrop) closeSettings();
 });
 
 settingsLanguage.addEventListener("change", () => {
     languageSelect.value = settingsLanguage.value;
-    saveSettings();
+    localStorage.setItem("orion_language", settingsLanguage.value);
 });
 
 settingsModel.addEventListener("change", () => {
-    modelSelect.value = settingsModel.value;
-    saveSettings();
+    document.getElementById("modelSelect").value = settingsModel.value;
+    localStorage.setItem("orion_model", settingsModel.value);
 });
 
-modelSelect.addEventListener("change", saveSettings);
-languageSelect.addEventListener("change", saveSettings);
+document.getElementById("menuAccount").addEventListener("click", () => {
+    closeMainMenu();
+    openAccountDialog();
+});
 
-function saveSettings() {
-    try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-            language: languageSelect.value,
-            model: modelSelect.value
-        }));
-    } catch (error) {
-        console.warn("Unable to save settings:", error);
-    }
+document.getElementById("menuNewChat").addEventListener("click", () => {
+    closeMainMenu();
+    startNewChat();
+});
+
+const savedLanguage = localStorage.getItem("orion_language");
+const savedModel = localStorage.getItem("orion_model");
+
+if (savedLanguage && [...languageSelect.options].some(option => option.value === savedLanguage)) {
+    languageSelect.value = savedLanguage;
 }
 
-function loadSettings() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-
-        if (saved.language && [...languageSelect.options].some(o => o.value === saved.language)) {
-            languageSelect.value = saved.language;
-            settingsLanguage.value = saved.language;
-        }
-
-        if (saved.model && [...modelSelect.options].some(o => o.value === saved.model)) {
-            modelSelect.value = saved.model;
-            settingsModel.value = saved.model;
-        }
-    } catch (error) {
-        console.warn("Unable to load settings:", error);
-    }
+if (savedModel && [...document.getElementById("modelSelect").options].some(option => option.value === savedModel)) {
+    document.getElementById("modelSelect").value = savedModel;
 }
 
-loadSettings();
+sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 680) closeMobileSidebar();
+});
 
 
-// -------------------------
-// CHAT STORAGE + HISTORY
-// -------------------------
+// CHAT HISTORY
+
+function saveChats() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+}
+
+function loadSavedChats() {
+    try {
+        chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(chats)) chats = [];
+    } catch {
+        chats = [];
+    }
+
+    renderChatHistory();
+}
 
 function createChat() {
     const chat = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        title: "New Chat",
+        id: Date.now().toString(),
+        title: "New conversation",
         messages: [],
         updatedAt: Date.now()
     };
 
     chats.unshift(chat);
     currentChatId = chat.id;
-    renderChatHistory();
 
-    return chat;
+    saveChats();
+    renderChatHistory();
 }
 
 function saveCurrentConversation() {
-    if (!currentChatId) return;
-
     const chat = chats.find(item => item.id === currentChatId);
     if (!chat) return;
 
-    chat.messages = conversationHistory.slice();
+    chat.messages = conversationHistory.map(item => ({ ...item }));
+
+    const first = chat.messages.find(item => item.role === "user");
+
+    if (first) chat.title = first.content.slice(0, 42);
+
     chat.updatedAt = Date.now();
-
-    const firstUserMessage = chat.messages.find(message => message.role === "user");
-
-    if (firstUserMessage && chat.title === "New Chat") {
-        chat.title = firstUserMessage.content.slice(0, 38);
-    }
-
     chats.sort((a, b) => b.updatedAt - a.updatedAt);
 
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 50)));
-    } catch (error) {
-        console.warn("Unable to save chat history:", error);
-        statusText.textContent = "Chat history could not be saved in this browser.";
-    }
-
+    saveChats();
     renderChatHistory();
-}
-
-function loadSavedChats() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        chats = Array.isArray(saved) ? saved.filter(chat =>
-            chat &&
-            typeof chat.id === "string" &&
-            Array.isArray(chat.messages)
-        ) : [];
-    } catch (error) {
-        chats = [];
-        console.warn("Unable to load saved chats:", error);
-    }
-
-    renderChatHistory();
-
-    if (chats.length) {
-        openChat(chats[0].id);
-    }
 }
 
 function renderChatHistory() {
     chatHistoryList.innerHTML = "";
 
-    chats.slice(0, 20).forEach(chat => {
-        const row = document.createElement("div");
-        row.className = "history-item" + (chat.id === currentChatId ? " active" : "");
+    chats.forEach(chat => {
+        const item = document.createElement("div");
+
+        item.className = "history-item" + (chat.id === currentChatId ? " active" : "");
 
         const title = document.createElement("span");
         title.className = "history-title";
-        title.textContent = chat.title || "New Chat";
-        title.onclick = () => openChat(chat.id);
+        title.textContent = chat.title;
 
-        const remove = document.createElement("button");
-        remove.className = "delete-chat";
-        remove.type = "button";
-        remove.textContent = "×";
-        remove.title = "Delete conversation";
+        const del = document.createElement("button");
+        del.className = "delete-chat";
+        del.textContent = "×";
+        del.title = "Delete conversation";
+        del.setAttribute("aria-label", "Delete conversation");
 
-        remove.onclick = event => {
+        del.onclick = event => {
             event.stopPropagation();
 
-            chats = chats.filter(item => item.id !== chat.id);
+            if (!confirm("Delete this conversation?")) return;
 
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-            } catch (error) {
-                console.warn("Unable to update chat history:", error);
-            }
+            chats = chats.filter(c => c.id !== chat.id);
 
-            if (currentChatId === chat.id) {
-                currentChatId = null;
-                conversationHistory = [];
-                messages.innerHTML = "";
-                welcome.style.display = "block";
-            }
+            if (currentChatId === chat.id) startNewChat();
 
+            saveChats();
             renderChatHistory();
         };
 
-        row.append(title, remove);
-        chatHistoryList.appendChild(row);
+        item.append(title, del);
+
+        item.onclick = () => {
+            openChat(chat.id);
+            closeMobileSidebar();
+        };
+
+        chatHistoryList.appendChild(item);
     });
 }
 
 function openChat(id) {
     if (activeStreamController) activeStreamController.abort();
 
-    const chat = chats.find(item => item.id === id);
+    const chat = chats.find(c => c.id === id);
     if (!chat) return;
 
     currentChatId = id;
+
     conversationHistory = chat.messages.map(message => ({ ...message }));
 
     messages.innerHTML = "";
@@ -924,396 +899,259 @@ function showTyping() {
 function removeTyping() {
     document.getElementById("typingMessage")?.remove();
 }
-// -------------------------
-// PDF UPLOAD
-// -------------------------
-
-uploadPdfButton.addEventListener("click", () => {
-    if (isWaiting) return;
-    pdfInput.click();
-});
-
-pdfInput.addEventListener("change", async () => {
-    const file = pdfInput.files[0];
-    if (!file) return;
-
-    if (!file.name.toLowerCase().endsWith(".pdf") || file.type && file.type !== "application/pdf") {
-        statusText.textContent = "Please select a valid PDF file.";
-        pdfInput.value = "";
-        return;
-    }
-
-    if (file.size > 13 * 1024 * 1024) {
-        statusText.textContent = "PDF must be smaller than 13 MB.";
-        pdfInput.value = "";
-        return;
-    }
-
-    statusText.textContent = "Reading PDF...";
-    uploadPdfButton.disabled = true;
-
-    try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const response = await fetch("/upload_pdf", {
-            method: "POST",
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.document_text) {
-            throw new Error(result.error || "Unable to process this PDF.");
-        }
-
-        attachedDocumentContext = result.document_text;
-        attachedPdfName = result.filename || file.name;
-
-        pdfStatus.textContent = "📄 " + attachedPdfName;
-        removePdfButton.hidden = false;
-
-        statusText.textContent = "PDF attached successfully.";
-    } catch (error) {
-        statusText.textContent = error.message || "PDF upload failed.";
-    } finally {
-        uploadPdfButton.disabled = false;
-        pdfInput.value = "";
-    }
-});
-
-function clearAttachedPdf(updateStatus = true) {
-    attachedDocumentContext = "";
-    attachedPdfName = "";
-
-    pdfStatus.textContent = "";
-    removePdfButton.hidden = true;
-    pdfInput.value = "";
-
-    if (updateStatus) {
-        statusText.textContent = "PDF removed.";
-    }
-}
-
-removePdfButton.addEventListener("click", () => {
-    if (isWaiting) return;
-    clearAttachedPdf();
-});
 
 
-// -------------------------
-// IMAGE UPLOAD AND PREVIEW
-// -------------------------
-
-imageButton.addEventListener("click", () => {
-    if (isWaiting) return;
-    imageInput.click();
-});
-
-imageInput.addEventListener("change", async () => {
-    const selectedFiles = Array.from(imageInput.files || []);
-
-    if (attachedImages.length + selectedFiles.length > MAX_IMAGES) {
-        statusText.textContent = "You can attach a maximum of 3 images.";
-        imageInput.value = "";
-        return;
-    }
-
-    for (const file of selectedFiles) {
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-            statusText.textContent = "Only JPG, PNG and WEBP images are supported.";
-            continue;
-        }
-
-        if (file.size > MAX_IMAGE_SIZE) {
-            statusText.textContent = file.name + " exceeds the 3 MB limit.";
-            continue;
-        }
-
-        try {
-            const dataUrl = await readFileAsDataURL(file);
-
-            attachedImages.push({
-                name: file.name,
-                data_url: dataUrl
-            });
-        } catch (error) {
-            statusText.textContent = "Unable to read " + file.name;
-        }
-    }
-
-    renderImagePreviews();
-    imageInput.value = "";
-});
-
-function readFileAsDataURL(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("File reading failed."));
-
-        reader.readAsDataURL(file);
-    });
-}
+// IMAGE UPLOAD
 
 function renderImagePreviews() {
     imagePreviewList.innerHTML = "";
 
-    attachedImages.forEach((image, index) => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "image-preview-item";
+    attachedImages.forEach(image => {
+        const item = document.createElement("div");
+        item.className = "image-preview-item";
 
-        const img = document.createElement("img");
-        img.src = image.data_url;
-        img.alt = image.name;
+        const preview = document.createElement("img");
+        preview.src = image.dataUrl;
+        preview.alt = image.name;
 
         const remove = document.createElement("button");
         remove.type = "button";
         remove.textContent = "×";
-        remove.setAttribute("aria-label", "Remove " + image.name);
+        remove.title = "Remove " + image.name;
 
-        remove.addEventListener("click", () => {
-            if (isWaiting) return;
-
-            attachedImages.splice(index, 1);
+        remove.onclick = () => {
+            attachedImages = attachedImages.filter(entry => entry.id !== image.id);
             renderImagePreviews();
-        });
+        };
 
-        wrapper.append(img, remove);
-        imagePreviewList.appendChild(wrapper);
+        item.append(preview, remove);
+        imagePreviewList.appendChild(item);
     });
 
     if (attachedImages.length) {
         const label = document.createElement("span");
         label.className = "image-preview-label";
-        label.textContent = attachedImages.length + " image(s) attached";
+        label.textContent = attachedImages.length + " / " + MAX_IMAGES + " images attached";
         imagePreviewList.appendChild(label);
     }
 }
 
 function clearImages() {
     attachedImages = [];
-    imagePreviewList.innerHTML = "";
     imageInput.value = "";
+    renderImagePreviews();
 }
 
-
-// -------------------------
-// MESSAGE SENDING + STREAMING
-// -------------------------
-
-function setWaiting(waiting) {
-    isWaiting = waiting;
-
-    sendButton.disabled = waiting;
-    uploadPdfButton.disabled = waiting;
-    imageButton.disabled = waiting;
-    micButton.disabled = waiting;
-
-    input.disabled = waiting;
-
-    removePdfButton.disabled = waiting;
-
-    document.querySelectorAll(".image-preview-item button").forEach(button => {
-        button.disabled = waiting;
-    });
-
-    sendButton.textContent = waiting ? "…" : "➤";
-}
-
-async function sendMessage() {
-    if (isWaiting) return;
-
-    const text = input.value.trim();
-
-    const imagesToSend = attachedImages.map(image => ({
-        name: image.name,
-        data_url: image.data_url
-    }));
-
-    const documentToSend = attachedDocumentContext;
-    const pdfNameToSend = attachedPdfName;
-
-    // Allow text-only, image-only, PDF-only and combined messages.
-    if (!text && !imagesToSend.length && !documentToSend) {
-        statusText.textContent = "Enter a message or attach a file.";
+imageButton.addEventListener("click", () => {
+    if (attachedImages.length >= MAX_IMAGES) {
+        statusText.textContent = "Maximum 3 images allowed.";
         return;
     }
 
+    imageInput.click();
+});
+
+imageInput.addEventListener("change", async () => {
+    const files = Array.from(imageInput.files || []);
+    imageInput.value = "";
+
+    if (!files.length) return;
+
+    if (attachedImages.length + files.length > MAX_IMAGES) {
+        statusText.textContent = "Attach up to 3 images at a time.";
+        return;
+    }
+
+    for (const file of files) {
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+            statusText.textContent = "Use JPG, PNG or WEBP images.";
+            continue;
+        }
+
+        if (file.size > MAX_IMAGE_SIZE) {
+            statusText.textContent = file.name + " is larger than 3 MB.";
+            continue;
+        }
+
+        try {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Could not read " + file.name));
+                reader.readAsDataURL(file);
+            });
+
+            attachedImages.push({
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+                name: file.name,
+                dataUrl: dataUrl
+            });
+        } catch (error) {
+            statusText.textContent = error.message;
+        }
+    }
+
+    renderImagePreviews();
+
+    if (attachedImages.length) statusText.textContent = "Images ready to send";
+});
+
+
+// SEND MESSAGE / STREAM
+// Updated to preserve conversation history and parse streamed SSE events safely.
+
+async function sendMessage(text) {
+    text = text.trim();
+
+    if ((!text && !attachedImages.length) || isWaiting) return;
+
+    const imagesToSend = attachedImages.map(({ name, dataUrl }) => ({
+        name,
+        data_url: dataUrl
+    }));
+
     const visibleText = text || (
-        documentToSend
-            ? "Please analyze the attached PDF document: " + pdfNameToSend
-            : imagesToSend.length === 1
-                ? "Please analyze this image."
-                : "Please analyze these images."
+        imagesToSend.length === 1
+            ? "Please analyze this image."
+            : "Please analyze these images."
     );
 
-    if (!currentChatId) {
-        createChat();
-    }
+    const userDisplay = imagesToSend.length
+        ? visibleText + "\n\n📎 " + imagesToSend.length + " image(s) attached"
+        : visibleText;
 
     welcome.style.display = "none";
+    addMessage("user", userDisplay);
 
-    addMessage("user", visibleText);
+    if (!currentChatId) createChat();
 
-    if (documentToSend) {
-        const pdfMessage = addMessage("user", "📄 Attached PDF: " + pdfNameToSend);
-        pdfMessage.style.fontSize = "12px";
-    }
-
-    if (imagesToSend.length) {
-        const imageMessage = addMessage(
-            "user",
-            "🖼 " + imagesToSend.length + " image(s) attached."
-        );
-        imageMessage.style.fontSize = "12px";
-    }
+    // Keep earlier conversation messages separate from the new message.
+    const previousHistory = conversationHistory.slice(-16);
 
     conversationHistory.push({
         role: "user",
         content: visibleText
     });
 
-    // Only clear the typed text. Keep attachments until success.
-    input.value = "";
-    resizeInput();
+    saveCurrentConversation();
 
-    setWaiting(true);
-    statusText.textContent = "ORION is thinking...";
+    input.value = "";
+    input.style.height = "auto";
+
+    isWaiting = true;
+
+    sendButton.disabled = true;
+    micButton.disabled = true;
+    imageButton.disabled = true;
+    uploadPdfButton.disabled = true;
+
+    statusText.textContent = "ORION AI is thinking...";
     showTyping();
 
-    let assistantElement = null;
     let answer = "";
-    let completedSuccessfully = false;
-
-    const controller = new AbortController();
-    activeStreamController = controller;
+    let assistantText = null;
 
     try {
+        activeStreamController = new AbortController();
+
         const response = await fetch("/stream", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Accept": "text/event-stream"
             },
-            signal: controller.signal,
+            credentials: "same-origin",
             body: JSON.stringify({
-                command: text,
-                history: conversationHistory.slice(0, -1),
-                document_context: documentToSend,
-                images: imagesToSend,
-                model: modelSelect.value
-            })
+                command: visibleText,
+                history: previousHistory,
+                document_context: attachedDocumentContext,
+                images: imagesToSend
+            }),
+            signal: activeStreamController.signal
         });
 
         if (!response.ok) {
-            let errorMessage = "Unable to send your message.";
+            let errorMessage = "Server error: " + response.status;
 
             try {
                 const errorData = await response.json();
-                errorMessage = errorData.error || errorData.response || errorMessage;
-            } catch (_) {}
+                if (errorData.error) errorMessage = errorData.error;
+            } catch {}
 
             throw new Error(errorMessage);
         }
 
         if (!response.body) {
-            throw new Error("Streaming is not supported by this browser.");
+            throw new Error("The server did not provide a response stream.");
         }
+
+        removeTyping();
+        assistantText = addMessage("assistant", "");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
 
         let buffer = "";
-        let receivedDone = false;
+        let finished = false;
 
-        function processSSEBlock(block) {
-            const lines = block.split(/\r?\n/);
-            let eventName = "message";
-            const dataLines = [];
+        function processEvent(event) {
+            for (const line of event.split(/\r?\n/)) {
+                if (!line.startsWith("data:")) continue;
 
-            for (const line of lines) {
-                if (line.startsWith("event:")) {
-                    eventName = line.slice(6).trim();
-                } else if (line.startsWith("data:")) {
-                    dataLines.push(line.slice(5).trimStart());
-                }
-            }
+                const payload = line.slice(5).trim();
 
-            if (!dataLines.length) return;
+                if (!payload) continue;
 
-            const rawData = dataLines.join("\n");
-
-            if (rawData === "[DONE]") {
-                receivedDone = true;
-                return;
-            }
-
-            let payload;
-
-            try {
-                payload = JSON.parse(rawData);
-            } catch (_) {
-                throw new Error("Received an invalid response from the server.");
-            }
-
-            if (eventName === "error" || payload.error) {
-                throw new Error(payload.error || "Response generation failed.");
-            }
-
-            if (typeof payload.text === "string" && payload.text) {
-                if (!assistantElement) {
-                    removeTyping();
-
-                    assistantElement = addMessage("assistant", "");
+                if (payload === "[DONE]") {
+                    finished = true;
+                    return;
                 }
 
-                answer += payload.text;
-                assistantElement.textContent = answer;
+                let data;
 
-                chatArea.scrollTop = chatArea.scrollHeight;
+                try {
+                    data = JSON.parse(payload);
+                } catch {
+                    continue;
+                }
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                if (typeof data.text === "string" && data.text) {
+                    answer += data.text;
+                    assistantText.textContent = answer;
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                }
             }
         }
 
-        while (true) {
-            const { value, done } = await reader.read();
+        while (!finished) {
+            const result = await reader.read();
 
-            if (done) break;
+            if (result.done) break;
 
-            buffer += decoder.decode(value, { stream: true });
+            buffer += decoder.decode(result.value, { stream: true });
 
-            const blocks = buffer.split(/\r?\n\r?\n/);
-            buffer = blocks.pop() || "";
+            const events = buffer.split(/\r?\n\r?\n/);
+            buffer = events.pop() || "";
 
-            for (const block of blocks) {
-                processSSEBlock(block);
-
-                if (receivedDone) break;
-            }
-
-            if (receivedDone) {
-                try {
-                    await reader.cancel();
-                } catch (_) {}
-                break;
+            for (const event of events) {
+                processEvent(event);
+                if (finished) break;
             }
         }
 
         buffer += decoder.decode();
 
-        if (!receivedDone && buffer.trim()) {
-            processSSEBlock(buffer);
-        }
-
-        if (!receivedDone) {
-            throw new Error("The response was interrupted. Please try again.");
+        if (!finished && buffer.trim()) {
+            processEvent(buffer);
         }
 
         if (!answer.trim()) {
             throw new Error("ORION returned an empty response. Please try again.");
         }
-
-        completedSuccessfully = true;
 
         conversationHistory.push({
             role: "assistant",
@@ -1322,389 +1160,378 @@ async function sendMessage() {
 
         saveCurrentConversation();
 
-        // Clear attachments ONLY after the server confirms [DONE]
-        // and a non-empty answer has been received.
         clearAttachedPdf(false);
         clearImages();
 
-        statusText.textContent = "Response completed.";
+        statusText.textContent = "Ready to help";
 
     } catch (error) {
         removeTyping();
 
-        if (assistantElement) {
-            assistantElement.remove();
+        if (assistantText && !answer.trim()) {
+            assistantText.closest(".message")?.remove();
         }
 
-        if (conversationHistory.length &&
-            conversationHistory[conversationHistory.length - 1].role === "user") {
-            conversationHistory.pop();
-        }
+        if (error.name !== "AbortError") {
+            console.error("ORION request failed:", error);
 
-        // Restore the user's text so they can retry.
-        if (text && !input.value.trim()) {
-            input.value = text;
-            resizeInput();
-        }
+            addMessage(
+                "assistant",
+                "Sorry, something went wrong: " + error.message
+            );
 
-        if (error.name === "AbortError") {
-            statusText.textContent = "Request cancelled.";
-        } else {
-            statusText.textContent = error.message || "Something went wrong.";
+            statusText.textContent = "Request failed";
         }
-
-        // PDF and image attachments are deliberately retained here.
 
     } finally {
-        removeTyping();
+        isWaiting = false;
 
-        setWaiting(false);
+        sendButton.disabled = false;
+        micButton.disabled = !recognition;
+        imageButton.disabled = false;
+        uploadPdfButton.disabled = false;
 
-        if (activeStreamController === controller) {
-            activeStreamController = null;
-        }
+        activeStreamController = null;
 
-        if (!completedSuccessfully) {
-            console.warn("Request did not complete. Attachments retained.");
-        }
+        if (input.isConnected) input.focus();
     }
 }
 
-sendButton.addEventListener("click", sendMessage);
+sendButton.addEventListener("click", () => sendMessage(input.value));
 
 input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
-        sendMessage();
+        sendMessage(input.value);
     }
 });
 
-function resizeInput() {
+input.addEventListener("input", () => {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 150) + "px";
-}
-
-input.addEventListener("input", resizeInput);
-
-
-// -------------------------
-// QUICK PROMPTS
-// -------------------------
-
-document.querySelectorAll(".nebula-prompt").forEach(button => {
-    button.addEventListener("click", () => {
-        input.value = button.dataset.prompt || "";
-        resizeInput();
-        input.focus();
-    });
 });
 
 document.getElementById("newChatButton").addEventListener("click", startNewChat);
 
-document.getElementById("moreHistoryButton").addEventListener("click", () => {
-    statusText.textContent = chats.length
-        ? chats.length + " conversation(s) saved in this browser."
-        : "No previous conversations.";
+document.querySelectorAll(".nebula-prompt").forEach(card => {
+    card.addEventListener("click", () => {
+        input.value = card.dataset.prompt || "";
+        input.focus();
+        input.dispatchEvent(new Event("input"));
+    });
 });
 
 
-// -------------------------
-// VOICE INPUT
-// -------------------------
+// PDF UPLOAD
 
-const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+function setPdfStatus(text) {
+    pdfStatus.textContent = text;
+}
+
+function clearAttachedPdf(showMessage = true) {
+    attachedDocumentContext = "";
+    pdfInput.value = "";
+    removePdfButton.hidden = true;
+    setPdfStatus(showMessage ? "PDF removed" : "");
+}
+
+uploadPdfButton.addEventListener("click", () => pdfInput.click());
+
+pdfInput.addEventListener("change", async () => {
+    const file = pdfInput.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        setPdfStatus("Please choose a PDF.");
+        pdfInput.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        setPdfStatus("PDF must be 10 MB or smaller.");
+        pdfInput.value = "";
+        return;
+    }
+
+    uploadPdfButton.disabled = true;
+    setPdfStatus("Reading PDF...");
+
+    try {
+        const form = new FormData();
+        form.append("file", file);
+
+        const response = await fetch("/upload_pdf", {
+            method: "POST",
+            body: form
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error || "Upload failed.");
+        if (!result.document_text) throw new Error("No readable text found.");
+
+        attachedDocumentContext = result.document_text;
+        setPdfStatus("Attached: " + result.filename);
+        removePdfButton.hidden = false;
+
+    } catch (error) {
+        setPdfStatus(error.message);
+
+    } finally {
+        uploadPdfButton.disabled = false;
+        pdfInput.value = "";
+    }
+});
+
+removePdfButton.addEventListener("click", () => clearAttachedPdf(true));
+
+
+// VOICE INPUT
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-
     recognition.continuous = false;
-    recognition.interimResults = true;
+    recognition.interimResults = false;
 
     recognition.onstart = () => {
         isListening = true;
-        micButton.textContent = "■";
+        micButton.textContent = "🔴";
         statusText.textContent = "Listening...";
     };
 
     recognition.onresult = event => {
-        let transcript = "";
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-        }
-
-        input.value = transcript;
-        resizeInput();
+        const spoken = event.results[0][0].transcript.trim();
+        if (spoken) sendMessage(spoken);
     };
 
     recognition.onerror = event => {
-        statusText.textContent = "Voice input error: " + event.error;
+        statusText.textContent = "Microphone: " + event.error;
     };
 
     recognition.onend = () => {
         isListening = false;
         micButton.textContent = "🎙";
 
-        if (!isWaiting) {
-            statusText.textContent = "Ready to help";
-        }
+        if (!isWaiting) statusText.textContent = "Ready to help";
     };
-
-    micButton.addEventListener("click", () => {
-        if (isWaiting) return;
-
-        if (isListening) {
-            recognition.stop();
-            return;
-        }
-
-        recognition.lang = languageSelect.value;
-
-        try {
-            recognition.start();
-        } catch (error) {
-            statusText.textContent = "Unable to start voice input.";
-        }
-    });
 
 } else {
     micButton.disabled = true;
-    micButton.title = "Voice input is not supported by this browser.";
+    micButton.title = "Speech recognition is unavailable in this browser";
 }
 
+micButton.addEventListener("click", () => {
+    if (!recognition || isWaiting) return;
 
-// -------------------------
-// ACCOUNT AUTHENTICATION
-// -------------------------
+    if (isListening) {
+        recognition.stop();
+    } else {
+        recognition.lang = languageSelect.value;
+        recognition.start();
+    }
+});
 
-const authBackdrop = document.getElementById("authBackdrop");
+
+// ACCOUNT MANAGEMENT
+
+const backdrop = document.getElementById("authBackdrop");
 const authForm = document.getElementById("authForm");
-const authName = document.getElementById("authName");
-const authEmail = document.getElementById("authEmail");
-const authPassword = document.getElementById("authPassword");
+const authSwitch = document.getElementById("authSwitch");
+const authGuest = document.getElementById("authGuest");
+const authLogout = document.getElementById("authLogout");
 const authError = document.getElementById("authError");
 
-const authTitle = document.getElementById("authTitle");
-const authDescription = document.getElementById("authDescription");
-const authSubmit = document.getElementById("authSubmit");
-const authSwitch = document.getElementById("authSwitch");
+function setAuthMode(mode) {
+    authMode = mode;
 
-const nameLabel = document.getElementById("nameLabel");
+    const registering = mode === "register";
+
+    document.getElementById("authTitle").textContent =
+        registering ? "Create your ORION account" : "Welcome back";
+
+    document.getElementById("authDescription").textContent =
+        registering
+            ? "Create an account to sync your conversations."
+            : "Sign in to your ORION account.";
+
+    document.getElementById("nameLabel").hidden = !registering;
+    document.getElementById("authName").required = registering;
+
+    document.getElementById("authPassword").autocomplete =
+        registering ? "new-password" : "current-password";
+
+    document.getElementById("authSubmit").textContent =
+        registering ? "Create account" : "Sign in";
+
+    authSwitch.textContent =
+        registering
+            ? "Already have an account? Sign in"
+            : "Create an account";
+
+    authError.textContent = "";
+}
 
 function openAccountDialog() {
-    authError.textContent = "";
-    authBackdrop.hidden = false;
+    closeMobileSidebar();
 
-    authLogout.hidden = !signedIn;
+    backdrop.hidden = false;
 
     if (signedIn) {
-        authMode = "account";
-        authTitle.textContent = "Your Account";
-        authDescription.textContent = "You are signed in to ORION AI.";
         authForm.hidden = true;
         authSwitch.hidden = true;
         authGuest.hidden = true;
         authLogout.hidden = false;
+
     } else {
-        authMode = "login";
-        updateAuthDialog();
-    }
-}
-
-function closeAccountDialog() {
-    authBackdrop.hidden = true;
-    authError.textContent = "";
-}
-
-document.getElementById("authClose").addEventListener("click", closeAccountDialog);
-document.getElementById("authGuest").addEventListener("click", closeAccountDialog);
-
-document.getElementById("accountButton").addEventListener("click", openAccountDialog);
-document.getElementById("profileMenu").addEventListener("click", openAccountDialog);
-
-function updateAuthDialog() {
-    authForm.hidden = false;
-    authSwitch.hidden = false;
-    authGuest.hidden = false;
-    authLogout.hidden = true;
-
-    if (authMode === "register") {
-        authTitle.textContent = "Create Account";
-        authDescription.textContent = "Create your ORION AI account.";
-        authSubmit.textContent = "Create account";
-        authSwitch.textContent = "Already have an account? Sign in";
-        nameLabel.hidden = false;
-        authPassword.autocomplete = "new-password";
-    } else {
-        authTitle.textContent = "Welcome back";
-        authDescription.textContent = "Sign in to your ORION account.";
-        authSubmit.textContent = "Sign in";
-        authSwitch.textContent = "Create an account";
-        nameLabel.hidden = true;
-        authPassword.autocomplete = "current-password";
-    }
-}
-
-authSwitch.addEventListener("click", () => {
-    authMode = authMode === "login" ? "register" : "login";
-    authError.textContent = "";
-    updateAuthDialog();
-});
-
-authForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    authError.textContent = "";
-
-    const isRegister = authMode === "register";
-
-    const payload = isRegister
-        ? {
-            display_name: authName.value.trim(),
-            email: authEmail.value.trim(),
-            password: authPassword.value
-        }
-        : {
-            email: authEmail.value.trim(),
-            password: authPassword.value
-        };
-
-    if (isRegister && !payload.display_name) {
-        authError.textContent = "Enter your display name.";
-        return;
-    }
-
-    authSubmit.disabled = true;
-    authSubmit.textContent = "Please wait...";
-
-    try {
-        const response = await fetch(isRegister ? "/register" : "/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.error || result.message || "Authentication failed.");
-        }
-
-        updateSignedInUser(result.user);
-        closeAccountDialog();
-
-        authForm.reset();
-        statusText.textContent = isRegister
-            ? "Account created successfully."
-            : "Signed in successfully.";
-
-    } catch (error) {
-        authError.textContent = error.message || "Unable to authenticate.";
-    } finally {
-        authSubmit.disabled = false;
-        updateAuthDialog();
-    }
-});
-
-function updateSignedInUser(user) {
-    if (!user) return;
-
-    signedIn = true;
-
-    const name = user.display_name || user.name || user.email || "ORION User";
-    const email = user.email || "";
-
-    document.getElementById("profileName").textContent = name;
-    document.getElementById("profileEmail").textContent = email;
-    document.getElementById("accountButton").textContent = name;
-    document.querySelector(".profile-avatar").textContent =
-        name.charAt(0).toUpperCase();
-
-    document.getElementById("authLogout").hidden = false;
-}
-
-async function checkLoginStatus() {
-    try {
-        const response = await fetch("/me");
-        if (!response.ok) return;
-
-        const result = await response.json();
-
-        if (result.authenticated && result.user) {
-            updateSignedInUser(result.user);
-        }
-    } catch (error) {
-        console.warn("Unable to check login status:", error);
-    }
-}
-
-const authLogout = document.getElementById("authLogout");
-const authGuest = document.getElementById("authGuest");
-
-authLogout.addEventListener("click", async () => {
-    try {
-        const response = await fetch("/logout", {
-            method: "POST"
-        });
-
-        if (!response.ok) {
-            throw new Error("Sign out failed.");
-        }
-
-        signedIn = false;
-
-        document.getElementById("profileName").textContent = "Guest User";
-        document.getElementById("profileEmail").textContent = "Using ORION as guest";
-        document.getElementById("accountButton").textContent = "Guest";
-        document.querySelector(".profile-avatar").textContent = "O";
-
         authForm.hidden = false;
         authSwitch.hidden = false;
         authGuest.hidden = false;
+        authLogout.hidden = true;
 
-        closeAccountDialog();
-        statusText.textContent = "Signed out successfully.";
+        setAuthMode("login");
+    }
+}
+
+document.getElementById("accountButton").onclick = openAccountDialog;
+document.getElementById("profileMenu").onclick = openAccountDialog;
+
+document.getElementById("authClose").onclick = () => {
+    backdrop.hidden = true;
+};
+
+backdrop.addEventListener("click", event => {
+    if (event.target === backdrop) backdrop.hidden = true;
+});
+
+authGuest.onclick = () => {
+    backdrop.hidden = true;
+};
+
+authSwitch.onclick = () => {
+    setAuthMode(authMode === "login" ? "register" : "login");
+};
+
+authForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    authError.textContent = "";
+
+    const registering = authMode === "register";
+
+    const payload = {
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+    };
+
+    if (registering) {
+        payload.display_name = document.getElementById("authName").value.trim();
+    }
+
+    try {
+        const response = await fetch(registering ? "/register" : "/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || data.message || "Account request failed.");
+        }
+
+        signedIn = true;
+
+        const displayName = data.user?.display_name || "Account";
+
+        document.getElementById("accountButton").textContent = displayName;
+        document.getElementById("profileName").textContent = displayName;
+        document.getElementById("profileEmail").textContent = payload.email;
+
+        backdrop.hidden = true;
+        authForm.reset();
 
     } catch (error) {
         authError.textContent = error.message;
     }
 });
 
+authLogout.onclick = async () => {
+    try {
+        const response = await fetch("/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
 
-// -------------------------
-// KEYBOARD SHORTCUTS
-// -------------------------
+        if (!response.ok) throw new Error("Sign out failed.");
 
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closeMobileSidebar();
-        closeSettings();
-        closeAccountDialog();
+        signedIn = false;
 
-        menuDropdown.hidden = true;
-        mainMenuButton.setAttribute("aria-expanded", "false");
+        document.getElementById("accountButton").textContent = "Guest";
+        document.getElementById("profileName").textContent = "Guest User";
+        document.getElementById("profileEmail").textContent = "Using ORION as guest";
+
+        authForm.hidden = false;
+        authSwitch.hidden = false;
+        authGuest.hidden = false;
+        authLogout.hidden = true;
+
+        setAuthMode("login");
+        backdrop.hidden = true;
+
+    } catch (error) {
+        authError.textContent = error.message;
     }
+};
 
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        input.focus();
+async function checkAccount() {
+    try {
+        const response = await fetch("/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        signedIn = Boolean(data.authenticated);
+
+        if (signedIn && data.user) {
+            const displayName = data.user.display_name || "Account";
+
+            document.getElementById("accountButton").textContent = displayName;
+            document.getElementById("profileName").textContent = displayName;
+            document.getElementById("profileEmail").textContent = data.user.email || "";
+        }
+
+    } catch (error) {
+        console.warn("Account check unavailable", error);
     }
-});
+}
 
 
-// -------------------------
-// INITIALIZE APPLICATION
-// -------------------------
+// OTHER CONTROLS
+
+document.getElementById("moreHistoryButton").onclick = () => {
+    chatHistoryList.style.maxHeight =
+        chatHistoryList.style.maxHeight === "none" ? "210px" : "none";
+};
+
+
+// INITIALIZE
 
 loadSavedChats();
-checkLoginStatus();
 
-resizeInput();
+// Start each page visit with a blank welcome screen.
+// Previously saved conversations remain available in the sidebar.
+currentChatId = null;
+conversationHistory = [];
+messages.innerHTML = "";
+welcome.style.display = "block";
+renderChatHistory();
 
-statusText.textContent = "Ready to help";
+checkAccount();
 
 </script>
 </body>
